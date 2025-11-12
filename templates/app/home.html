@@ -1,0 +1,177 @@
+{% extends "app/base.html" %}
+
+{% block title %}Home - Hungry Ho{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Hero Section -->
+    {% if user.is_authenticated %}
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg shadow-lg p-8 text-white">
+            <h1 class="text-4xl font-bold mb-2">Welcome back, {{ user.username }}! 👋</h1>
+            <p class="text-lg opacity-90">Let's continue your wellness journey</p>
+        </div>
+        
+        <!-- Stats Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card-accent bg-white rounded-lg shadow p-6 border-l-4 border-green-600">
+                <h3 class="text-gray-600 text-sm font-medium">Emotions Tracked</h3>
+                <p class="text-4xl font-bold text-green-600 mt-2">{{ emotions_count }}</p>
+            </div>
+            
+            <div class="card-accent bg-white rounded-lg shadow p-6 border-l-4 border-yellow-500">
+                <h3 class="text-gray-600 text-sm font-medium">Pantry Items</h3>
+                <p class="text-4xl font-bold text-yellow-600 mt-2">{{ pantry_items }}</p>
+            </div>
+            
+            <div class="card-accent bg-white rounded-lg shadow p-6 border-l-4 border-green-600">
+                <h3 class="text-gray-600 text-sm font-medium">Meal Plans</h3>
+                <p class="text-4xl font-bold text-green-600 mt-2">{{ meal_plans }}</p>
+            </div>
+            
+            <div class="card-accent bg-white rounded-lg shadow p-6 border-l-4 border-yellow-500">
+                <h3 class="text-gray-600 text-sm font-medium">Recipes Found</h3>
+                <p class="text-4xl font-bold text-yellow-600 mt-2">{{ meals|length }}</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg shadow-lg p-8 text-white text-center">
+            <h1 class="text-4xl font-bold mb-2">Welcome to Hungry Ho 🍴</h1>
+            <p class="text-lg mb-6 opacity-90">Your personal nutrition and emotion assistant</p>
+            <div class="flex gap-4 justify-center">
+                <a href="{% url 'register' %}" class="bg-yellow-500 hover:bg-yellow-600 text-black px-6 py-3 rounded-lg font-bold transition">Get Started</a>
+                <a href="{% url 'login' %}" class="bg-white text-green-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-bold transition">Sign In</a>
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Recipe Section -->
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-gray-800">🍳 Featured Recipes</h2>
+            <a href="{% url 'recipes' %}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition font-medium">View All</a>
+        </div>
+        
+        <!-- Search Bar -->
+        <form method="GET" class="mb-8">
+            <div class="flex gap-2">
+                <input type="text" name="search" value="{{ search_query }}" 
+                       placeholder="Search recipes... (e.g., Pasta, Chicken, Dessert)"
+                       class="flex-1 px-4 py-3 border-2 border-green-200 rounded-lg focus:outline-none focus:border-green-600 transition">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-medium">
+                    Search
+                </button>
+                {% if search_query %}
+                    <a href="{% url 'home' %}" class="bg-gray-400 hover:bg-gray-500 text-white px-6 py-3 rounded-lg transition font-medium">
+                        Clear
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+        
+        <!-- Recipe Grid -->
+        {% if meals %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for meal in meals %}
+                    <div class="bg-white border-2 border-green-100 hover:border-green-400 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition transform hover:scale-105">
+                        <!-- Image -->
+                        {% if meal.strMealThumb %}
+                            <img src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}" class="w-full h-48 object-cover">
+                        {% else %}
+                            <div class="w-full h-48 bg-gradient-to-br from-green-200 to-yellow-200 flex items-center justify-center">
+                                <span class="text-4xl">🍽️</span>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Content -->
+                        <div class="p-4">
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-2">{{ meal.strMeal }}</h3>
+                            
+                            <!-- Info -->
+                            <div class="space-y-2 mb-4">
+                                {% if meal.strCategory %}
+                                    <p class="text-sm text-gray-600">
+                                        <span class="font-semibold text-green-600">Category:</span> {{ meal.strCategory }}
+                                    </p>
+                                {% endif %}
+                                {% if meal.strArea %}
+                                    <p class="text-sm text-gray-600">
+                                        <span class="font-semibold text-green-600">Cuisine:</span> {{ meal.strArea }}
+                                    </p>
+                                {% endif %}
+                                {% if meal.strTags %}
+                                    <p class="text-sm">
+                                        <span class="inline-block bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-semibold">
+                                            {{ meal.strTags|truncatewords:1 }}
+                                        </span>
+                                    </p>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Button -->
+                            {% if meal.idMeal %}
+                              <a href="{% url 'view_meal' meal.idMeal %}"
+                                   class="block w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-center py-2 rounded-lg transition font-medium">
+                                    View Recipe →
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-12 bg-green-50 rounded-lg border-2 border-dashed border-green-300">
+                <span class="text-5xl mb-4 block">🔍</span>
+                <p class="text-xl text-gray-700 font-medium">
+                    {% if search_query %}
+                        No recipes found for "{{ search_query }}"
+                    {% else %}
+                        Try searching for your favorite recipes!
+                    {% endif %}
+                </p>
+                <p class="text-gray-500 mt-2">Search by ingredient, dish name, or cuisine type</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Emotions (if logged in) -->
+    {% if user.is_authenticated and recent_emotions %}
+        <div class="bg-white rounded-lg shadow-lg p-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">📈 Recent Emotions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                {% for emotion in recent_emotions %}
+                    <div class="bg-gradient-to-br from-green-50 to-yellow-50 p-4 rounded-lg border-l-4 border-green-600">
+                        <p class="text-2xl font-bold text-gray-800">{{ emotion.emotion }}</p>
+                        <p class="text-sm text-gray-600 mt-2">
+                            <span class="bg-yellow-200 text-yellow-800 px-2 py-1 rounded font-bold">
+                                {{ emotion.confidence }}%
+                            </span>
+                        </p>
+                        <p class="text-xs text-gray-500 mt-2">{{ emotion.timestamp|date:"M d, H:i" }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Quick Actions -->
+    {% if user.is_authenticated %}
+        <div class="bg-gradient-to-r from-green-600 to-yellow-500 rounded-lg shadow-lg p-8 text-white">
+            <h2 class="text-3xl font-bold mb-6">⚡ Quick Actions</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="{% url 'add_emotion' %}" class="bg-white bg-opacity-20 hover:bg-opacity-30 transition rounded-lg p-4 text-center font-bold">
+                    😊 Log Emotion
+                </a>
+                <a href="{% url 'recipes' %}" class="bg-white bg-opacity-20 hover:bg-opacity-30 transition rounded-lg p-4 text-center font-bold">
+                    🍳 Find Recipes
+                </a>
+                <a href="{% url 'add_pantry_item' %}" class="bg-white bg-opacity-20 hover:bg-opacity-30 transition rounded-lg p-4 text-center font-bold">
+                    🛒 Add Item
+                </a>
+                <a href="{% url 'nutrition' %}" class="bg-white bg-opacity-20 hover:bg-opacity-30 transition rounded-lg p-4 text-center font-bold">
+                    📊 Track Meal
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

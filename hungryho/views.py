@@ -1,0 +1,447 @@
+# hungryho/views.py - Main app views
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.db.models import Q
+from django.utils import timezone
+from emotions.models import EmotionLog
+from recipes.models import Recipe, RecipeSuggestion
+from pantry.models import UserPantry, Ingredient
+from nutrition.models import MealPlan
+from users.models import User, UserProfile
+from users.serializers import UserSerializer
+import json
+import requests
+from django.core.cache import cache
+from django.http import JsonResponse
+
+# ==================== HOME ====================
+def get_meals_from_api(search_query=None):
+    """Fetch meals from TheMealDB API (free)"""
+    try:
+        # Try to get cached meals first
+        cache_key = f"meals_{search_query or 'all'}"
+        cached_meals = cache.get(cache_key)
+        if cached_meals:
+            return cached_meals
+        
+        if search_query:
+            url = f"https://www.themealdb.com/api/json/v1/1/search.php?s={search_query}"
+        else:
+            # Get random meals
+            url = "https://www.themealdb.com/api/json/v1/1/random.php"
+        
+        response = requests.get(url, timeout=5)
+        if response.status_code == 200:
+            data = response.json()
+            meals = data.get('meals', [])
+            
+            # Cache for 1 hour
+            cache.set(cache_key, meals, 3600)
+            return meals
+    except Exception as e:
+        print(f"Error fetching meals: {e}")
+    
+    return []
+
+def get_meal_details(meal_id):
+    """Get full meal details from TheMealDB API"""
+    try:
+        cache_key = f"meal_detail_{meal_id}"
+        cached_meal = cache.get(cache_key)
+        if cached_meal:
+            return cached_meal
+        
+        url = f"https://www.themealdb.com/api/json/v1/1/lookup.php?i={meal_id}"
+        response = requests.get(url, timeout=5)
+        
+        if response.status_code == 200:
+            data = response.json()
+            if data.get('meals'):
+                meal = data['meals'][0]
+                # Extract ingredients and measures
+                ingredients = []
+                for i in range(1, 21):
+                    ingredient = meal.get(f'strIngredient{i}', '').strip()
+                    measure = meal.get(f'strMeasure{i}', '').strip()
+                    if ingredient:
+                        ingredients.append({
+                            'name': ingredient,
+                            'measure': measure
+                        })
+                
+                meal['ingredients'] = ingredients
+                cache.set(cache_key, meal, 3600)
+                return meal
+    except Exception as e:
+        print(f"Error fetching meal details: {e}")
+    
+    return None
+
+def index(request):
+    """Home/Dashboard page with recipe list"""
+    context = {}
+    
+    # Get search query
+    search_query = request.GET.get('search', '').strip()
+    
+    # Fetch meals from API
+    if search_query:
+        meals = get_meals_from_api(search_query)
+    else:
+        # Get a few random meals for dashboard
+        meals = []
+        for _ in range(3):
+            try:
+                response = requests.get("https://www.themealdb.com/api/json/v1/1/random.php", timeout=5)
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('meals'):
+                        meals.extend(data['meals'])
+            except:
+                pass
+    
+    context['meals'] = meals
+    context['search_query'] = search_query
+    
+    if request.user.is_authenticated:
+        context['emotions_count'] = EmotionLog.objects.filter(user=request.user).count()
+        context['pantry_items'] = UserPantry.objects.filter(user=request.user).count()
+        context['meal_plans'] = MealPlan.objects.filter(user=request.user).count()
+        context['recent_emotions'] = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')[:5]
+    else:
+        context['emotions_count'] = EmotionLog.objects.count()
+        context['recipes_count'] = Recipe.objects.count()
+    
+    return render(request, 'app/home.html', context)
+
+
+def view_meal(request, meal_id):
+    """View full recipe details on your website"""
+    meal = get_meal_details(meal_id)
+    
+    if not meal:
+        messages.error(request, 'Recipe not found!')
+        return redirect('home')
+    
+    context = {'meal': meal}
+    return render(request, 'app/view_meal.html', context)
+
+# ==================== AUTHENTICATION ====================
+def register(request):
+    """User registration"""
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        password2 = request.POST.get('password2')
+        
+        if password != password2:
+            messages.error(request, 'Passwords do not match!')
+            return redirect('register')
+        
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'Username already exists!')
+            return redirect('register')
+        
+        try:
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password
+            )
+            UserProfile.objects.create(user=user)
+            messages.success(request, 'Account created successfully! Please login.')
+            return redirect('login')
+        except Exception as e:
+            messages.error(request, f'Error: {str(e)}')
+            return redirect('register')
+    
+    return render(request, 'app/register.html')
+
+
+def user_login(request):
+    """User login"""
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            messages.success(request, f'Welcome back, {username}!')
+            return redirect('home')
+        else:
+            messages.error(request, 'Invalid username or password!')
+    
+    return render(request, 'app/login.html')
+
+
+def user_logout(request):
+    """User logout"""
+    logout(request)
+    messages.success(request, 'You have been logged out.')
+    return redirect('home')
+
+
+@login_required(login_url='login')
+def profile(request):
+    """User profile"""
+    user_profile = UserProfile.objects.get(user=request.user)
+    
+    if request.method == 'POST':
+        user_profile.dietary_preferences = request.POST.get('dietary_preferences', '').split(',')
+        user_profile.allergies = request.POST.get('allergies', '').split(',')
+        user_profile.save()
+        
+        request.user.email = request.POST.get('email', request.user.email)
+        request.user.save()
+        
+        messages.success(request, 'Profile updated successfully!')
+        return redirect('profile')
+    
+    context = {
+        'profile': user_profile,
+        'user': request.user
+    }
+    return render(request, 'app/profile.html', context)
+
+
+# ==================== EMOTIONS ====================
+def emotions(request):
+    """Emotions page"""
+    if request.user.is_authenticated:
+        emotion_logs = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')
+    else:
+        emotion_logs = EmotionLog.objects.all().order_by('-timestamp')[:10]
+    
+    context = {'emotion_logs': emotion_logs}
+    return render(request, 'app/emotions.html', context)
+
+
+@login_required(login_url='login')
+def add_emotion(request):
+    """Add emotion log"""
+    if request.method == 'POST':
+        emotion = request.POST.get('emotion')
+        confidence = int(request.POST.get('confidence', 75))
+        
+        EmotionLog.objects.create(
+            user=request.user,
+            emotion=emotion,
+            confidence=confidence
+        )
+        messages.success(request, f'Emotion logged: {emotion}')
+        return redirect('emotions')
+    
+    emotions_list = ['Happy', 'Sad', 'Angry', 'Calm', 'Excited', 'Tired', 'Neutral']
+    context = {'emotions': emotions_list}
+    return render(request, 'app/add_emotion.html', context)
+
+
+@login_required(login_url='login')
+def emotion_history(request):
+    """Emotion history analytics"""
+    emotion_logs = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')
+    
+    # Statistics
+    total = emotion_logs.count()
+    happy_count = emotion_logs.filter(emotion__icontains='happy').count()
+    sad_count = emotion_logs.filter(emotion__icontains='sad').count()
+    calm_count = emotion_logs.filter(emotion__icontains='calm').count()
+    
+    context = {
+        'emotion_logs': emotion_logs[:20],
+        'stats': {
+            'total': total,
+            'happy': happy_count,
+            'sad': sad_count,
+            'calm': calm_count
+        }
+    }
+    return render(request, 'app/emotion_history.html', context)
+
+
+# ==================== RECIPES ====================
+def recipes(request):
+    """Recipes page"""
+    recipes_list = Recipe.objects.all()
+    
+    # Search functionality
+    search_query = request.GET.get('search', '')
+    if search_query:
+        recipes_list = recipes_list.filter(
+            Q(name__icontains=search_query) | 
+            Q(mood_category__icontains=search_query)
+        )
+    
+    context = {
+        'recipes': recipes_list,
+        'search_query': search_query
+    }
+    return render(request, 'app/recipes.html', context)
+
+
+def view_recipe(request, id):
+    """View single recipe"""
+    recipe = get_object_or_404(Recipe, id=id)
+    
+    context = {'recipe': recipe}
+    
+    if request.user.is_authenticated:
+        context['is_saved'] = RecipeSuggestion.objects.filter(
+            user=request.user, 
+            recipe=recipe
+        ).exists()
+        
+        if request.method == 'POST' and request.POST.get('save_recipe'):
+            RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
+            messages.success(request, 'Recipe saved!')
+            return redirect('view_recipe', id=id)
+    
+    return render(request, 'app/view_recipe.html', context)
+
+
+@login_required(login_url='login')
+def add_recipe(request):
+    """Add new recipe"""
+    if request.method == 'POST':
+        recipe = Recipe.objects.create(
+            name=request.POST.get('name'),
+            mood_category=request.POST.get('mood_category'),
+            calories=int(request.POST.get('calories', 0)),
+            instructions=request.POST.get('instructions'),
+            image_url=request.POST.get('image_url', ''),
+            nutrition=json.loads(request.POST.get('nutrition', '{}'))
+        )
+        messages.success(request, 'Recipe added successfully!')
+        return redirect('view_recipe', id=recipe.id)
+    
+    return render(request, 'app/add_recipe.html')
+
+
+def recipe_suggestions(request):
+    """Get recipe suggestions based on mood"""
+    emotion = request.GET.get('emotion', '')
+    
+    if emotion:
+        recipes_list = Recipe.objects.filter(mood_category__icontains=emotion)
+    else:
+        recipes_list = Recipe.objects.all()[:5]
+    
+    context = {
+        'recipes': recipes_list,
+        'emotion': emotion
+    }
+    return render(request, 'app/recipe_suggestions.html', context)
+
+
+# ==================== PANTRY ====================
+def pantry(request):
+    """Pantry inventory"""
+    if request.user.is_authenticated:
+        items = UserPantry.objects.filter(user=request.user)
+    else:
+        items = UserPantry.objects.all()[:10]
+    
+    context = {'items': items}
+    return render(request, 'app/pantry.html', context)
+
+
+@login_required(login_url='login')
+def add_pantry_item(request):
+    """Add item to pantry"""
+    if request.method == 'POST':
+        ingredient_name = request.POST.get('ingredient')
+        quantity = float(request.POST.get('quantity', 1))
+        expiry = request.POST.get('expiry', None)
+        
+        ingredient, created = Ingredient.objects.get_or_create(
+            name=ingredient_name,
+            defaults={'nutrition_data': {}}
+        )
+        
+        UserPantry.objects.create(
+            user=request.user,
+            ingredient=ingredient,
+            quantity=quantity,
+            expiry=expiry if expiry else None
+        )
+        messages.success(request, f'Added {ingredient_name} to pantry!')
+        return redirect('pantry')
+    
+    return render(request, 'app/add_pantry_item.html')
+
+
+@login_required(login_url='login')
+def remove_pantry_item(request, id):
+    """Remove item from pantry"""
+    item = get_object_or_404(UserPantry, id=id, user=request.user)
+    ingredient_name = item.ingredient.name
+    item.delete()
+    messages.success(request, f'Removed {ingredient_name} from pantry!')
+    return redirect('pantry')
+
+
+def shopping_list(request):
+    """Shopping list"""
+    if request.user.is_authenticated:
+        low_stock = UserPantry.objects.filter(user=request.user, quantity__lt=1)
+    else:
+        low_stock = UserPantry.objects.filter(quantity__lt=1)
+    
+    context = {'shopping_list': low_stock}
+    return render(request, 'app/shopping_list.html', context)
+
+
+def api_ping(request):
+    """Simple JSON health endpoint for mobile / monitoring checks."""
+    return JsonResponse({'status': 'ok', 'timestamp': timezone.now().isoformat()})
+
+
+# ==================== NUTRITION ====================
+def nutrition(request):
+    """Nutrition page"""
+    context = {}
+    if request.user.is_authenticated:
+        suggestions = RecipeSuggestion.objects.filter(user=request.user)
+        total_calories = sum(s.recipe.calories for s in suggestions) if suggestions.exists() else 0
+        context['total_calories'] = total_calories
+        context['meals_tracked'] = suggestions.count()
+    
+    return render(request, 'app/nutrition.html', context)
+
+
+@login_required(login_url='login')
+def track_meal(request):
+    """Track meal"""
+    if request.method == 'POST':
+        # Create a recipe suggestion to track meal
+        recipe_id = request.POST.get('recipe_id')
+        recipe = get_object_or_404(Recipe, id=recipe_id)
+        RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
+        messages.success(request, 'Meal tracked!')
+        return redirect('nutrition')
+    
+    recipes_list = Recipe.objects.all()
+    context = {'recipes': recipes_list}
+    return render(request, 'app/track_meal.html', context)
+
+
+@login_required(login_url='login')
+def meal_plans(request):
+    """Meal plans"""
+    plans = MealPlan.objects.filter(user=request.user) if request.user.is_authenticated else MealPlan.objects.all()
+    
+    if request.method == 'POST':
+        plan = MealPlan.objects.create(
+            user=request.user,
+            date=request.POST.get('date'),
+            notes=request.POST.get('notes', '')
+        )
+        messages.success(request, 'Meal plan created!')
+        return redirect('meal_plans')
+    
+    context = {'plans': plans}
+    return render(request, 'app/meal_plans.html', context)

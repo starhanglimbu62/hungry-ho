@@ -1,0 +1,21 @@
+{
+  "short_name": "HungryHo",
+  "name": "Hungry Ho - Recipes & Nutrition",
+  "icons": [
+    {
+      "src": "/static/images/icon-192.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/static/images/icon-512.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "description": "Hungry Ho - personal recipes, pantry and nutrition assistant"
+}

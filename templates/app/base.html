@@ -1,0 +1,142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hungry Ho{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Green & Yellow Theme */
+        :root {
+            --primary-green: #16a34a;
+            --dark-green: #15803d;
+            --light-green: #dcfce7;
+            --yellow: #eab308;
+            --dark-yellow: #ca8a04;
+        }
+        
+        .btn-primary {
+            @apply bg-green-600 hover:bg-green-700 text-white;
+        }
+        
+        .btn-secondary {
+            @apply bg-yellow-500 hover:bg-yellow-600 text-black;
+        }
+        
+        .btn-danger {
+            @apply bg-red-600 hover:bg-red-700 text-white;
+        }
+        
+        .card-accent {
+            @apply border-l-4 border-green-600;
+        }
+        
+        /* Animations */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-in-out;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation Bar -->
+    <nav class="bg-gradient-to-r from-green-600 to-green-700 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">🍴</span>
+                    <a href="{% url 'home' %}" class="text-white font-bold text-xl">Hungry Ho</a>
+                </div>
+                
+                <!-- Center Links -->
+                <div class="hidden md:flex space-x-1">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'home' %}" class="text-white hover:bg-green-700 px-3 py-2 rounded-md transition">Home</a>
+                        <a href="{% url 'emotions' %}" class="text-white hover:bg-green-700 px-3 py-2 rounded-md transition">😊 Emotions</a>
+                        <a href="{% url 'recipes' %}" class="text-white hover:bg-green-700 px-3 py-2 rounded-md transition">🍳 Recipes</a>
+                        <a href="{% url 'pantry' %}" class="text-white hover:bg-green-700 px-3 py-2 rounded-md transition">🛒 Pantry</a>
+                        <a href="{% url 'nutrition' %}" class="text-white hover:bg-green-700 px-3 py-2 rounded-md transition">📊 Nutrition</a>
+                    {% else %}
+                        <a href="{% url 'home' %}" class="text-white hover:bg-green-700 px-3 py-2 rounded-md transition">Home</a>
+                        <a href="{% url 'recipes' %}" class="text-white hover:bg-green-700 px-3 py-2 rounded-md transition">🍳 Recipes</a>
+                    {% endif %}
+                </div>
+                
+                <!-- Right Links -->
+                <div class="flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <div class="text-white text-sm">👤 {{ user.username }}</div>
+                        <a href="{% url 'profile' %}" class="text-yellow-300 hover:text-yellow-400 transition text-sm font-medium">Settings</a>
+                        <a href="{% url 'logout' %}" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded-md transition font-medium">Logout</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-white hover:text-yellow-300 px-3 py-2 rounded-md transition">Sign In</a>
+                        <a href="{% url 'register' %}" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded-md transition font-medium">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Messages -->
+    {% if messages %}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+            {% for message in messages %}
+                <div class="animate-slide-in p-4 rounded-lg mb-4 {% if message.tags %}alert-{{ message.tags }}{% endif %}"
+                     style="{% if message.tags == 'success' %}background-color: #dcfce7; color: #15803d; border: 1px solid #86efac;{% elif message.tags == 'error' %}background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;{% else %}background-color: #fef3c7; color: #92400e; border: 1px solid #fcd34d;{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-2 text-yellow-400">🍴 Hungry Ho</h3>
+                    <p class="text-gray-400">Your personal nutrition and emotion assistant</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-2 text-yellow-400">Features</h3>
+                    <ul class="text-gray-400 space-y-1">
+                        <li><a href="{% url 'emotions' %}" class="hover:text-yellow-300">Emotion Tracking</a></li>
+                        <li><a href="{% url 'recipes' %}" class="hover:text-yellow-300">Recipes</a></li>
+                        <li><a href="{% url 'pantry' %}" class="hover:text-yellow-300">Pantry</a></li>
+                        <li><a href="{% url 'nutrition' %}" class="hover:text-yellow-300">Nutrition</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-2 text-yellow-400">About</h3>
+                    <p class="text-gray-400">Built with Django and Tailwind CSS</p>
+                    <p class="text-gray-500 text-sm mt-2">© 2025 Hungry Ho. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- PWA manifest and service worker registration -->
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <script>
+        // Register service worker when available
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('{% static "js/sw.js" %}')
+                    .then(function(reg) { console.log('Service worker registered.', reg); })
+                    .catch(function(err) { console.warn('Service worker registration failed:', err); });
+            });
+        }
+    </script>
+</body>
+</html>

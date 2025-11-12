@@ -1,0 +1,27 @@
+{% extends "app/base.html" %}
+
+{% block title %}Track Meal - Hungry Ho{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <h2>🍽️ Track Meal</h2>
+    <p style="color: #666; margin-bottom: 2rem;">Select a recipe to track:</p>
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="recipe_id">Recipe *</label>
+            <select id="recipe_id" name="recipe_id" required>
+                <option value="">-- Choose a recipe --</option>
+                {% for recipe in recipes %}
+                    <option value="{{ recipe.id }}">{{ recipe.name }} ({{ recipe.calories }} kcal)</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%;">Track Meal</button>
+        <a href="{% url 'nutrition' %}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem; text-align: center;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

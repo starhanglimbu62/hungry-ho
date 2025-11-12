@@ -1,0 +1,40 @@
+{% extends "app/base.html" %}
+
+{% block title %}Shopping List - Hungry Ho{% endblock %}
+
+{% block content %}
+<h2>🛍️ Shopping List</h2>
+<p style="color: #666; margin-bottom: 2rem;">Items with low stock that need replenishment:</p>
+
+{% if shopping_list %}
+    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+        <thead>
+            <tr style="background: #f8f9fa; border-bottom: 2px solid #ddd;">
+                <th style="text-align: left; padding: 1rem;">Ingredient</th>
+                <th style="text-align: left; padding: 1rem;">Current Stock</th>
+                <th style="text-align: left; padding: 1rem;">Expiry</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in shopping_list %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 1rem;"><strong>{{ item.ingredient.name }}</strong></td>
+                    <td style="padding: 1rem;">{{ item.quantity }}</td>
+                    <td style="padding: 1rem;">
+                        {% if item.expiry %}
+                            {{ item.expiry|date:"M d, Y" }}
+                        {% else %}
+                            No expiry
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div style="text-align: center; padding: 3rem; background: #f8f9fa; border-radius: 8px;">
+        <p style="font-size: 1.1rem; color: #666;">Great! No items need replenishment</p>
+        <a href="{% url 'pantry' %}" class="btn" style="margin-top: 1rem;">View Pantry</a>
+    </div>
+{% endif %}
+{% endblock %}

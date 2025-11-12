@@ -1,0 +1,47 @@
+{% extends "app/base.html" %}
+
+{% block title %}Profile - Hungry Ho{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <h2>👤 Your Profile</h2>
+    
+    <form method="POST" style="margin-top: 2rem;">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Username</label>
+            <p style="padding: 0.75rem; background: #f5f5f5; border-radius: 5px;">{{ user.username }}</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" value="{{ user.email }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="dietary_preferences">Dietary Preferences</label>
+            <input type="text" id="dietary_preferences" name="dietary_preferences" 
+                   value="{{ profile.dietary_preferences|join:', ' }}"
+                   placeholder="e.g., Vegetarian, Vegan, Gluten-free">
+            <small style="color: #999; display: block; margin-top: 0.5rem;">Separate with commas</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="allergies">Allergies</label>
+            <input type="text" id="allergies" name="allergies" 
+                   value="{{ profile.allergies|join:', ' }}"
+                   placeholder="e.g., Peanuts, Shellfish, Dairy">
+            <small style="color: #999; display: block; margin-top: 0.5rem;">Separate with commas</small>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%;">Save Changes</button>
+    </form>
+    
+    <div style="margin-top: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 8px;">
+        <h3 style="margin-bottom: 1rem;">Account Information</h3>
+        <p><strong>Member Since:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+        <p><strong>Last Login:</strong> {{ user.last_login|date:"M d, Y H:i" }}</p>
+    </div>
+</div>
+{% endblock %}

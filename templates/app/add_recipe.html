@@ -1,0 +1,53 @@
+{% extends "app/base.html" %}
+
+{% block title %}Add Recipe - Hungry Ho{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 2rem auto;">
+    <h2>➕ Add New Recipe</h2>
+    
+    <form method="POST" style="margin-top: 2rem;">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="name">Recipe Name *</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="mood_category">Mood Category *</label>
+            <select id="mood_category" name="mood_category" required>
+                <option value="">-- Select mood --</option>
+                <option value="Happy">Happy</option>
+                <option value="Sad">Sad</option>
+                <option value="Calm">Calm</option>
+                <option value="Excited">Excited</option>
+                <option value="Tired">Tired</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="calories">Calories *</label>
+            <input type="number" id="calories" name="calories" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="image_url">Image URL</label>
+            <input type="text" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+        </div>
+        
+        <div class="form-group">
+            <label for="instructions">Instructions *</label>
+            <textarea id="instructions" name="instructions" required></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="nutrition">Nutrition JSON</label>
+            <textarea id="nutrition" name="nutrition" placeholder='{"protein": "10g", "carbs": "50g", "fat": "5g"}'>{}</textarea>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%;">Add Recipe</button>
+        <a href="{% url 'recipes' %}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem; text-align: center;">Cancel</a>
+    </form>
+</div>
+{% endblock %}
