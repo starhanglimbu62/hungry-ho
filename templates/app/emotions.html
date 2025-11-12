@@ -1,0 +1,68 @@
+{% extends "app/base.html" %}
+
+{% block title %}Emotions - Hungry Ho{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">😊 Emotion Tracking</h1>
+            <p class="text-gray-600 mt-2">Track and understand your emotional patterns</p>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'add_emotion' %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold">
+                + Log Emotion
+            </a>
+        {% endif %}
+    </div>
+    
+    <!-- Quick Actions -->
+    {% if user.is_authenticated %}
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a href="{% url 'emotion_history' %}" class="bg-green-100 hover:bg-green-200 text-green-800 rounded-lg p-4 text-center font-bold transition">
+                📈 View Analytics
+            </a>
+            <a href="{% url 'recipes' %}" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 rounded-lg p-4 text-center font-bold transition">
+                🍳 Get Recipes
+            </a>
+            <a href="{% url 'nutrition' %}" class="bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg p-4 text-center font-bold transition">
+                📊 Nutrition
+            </a>
+            <a href="{% url 'add_emotion' %}" class="bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-lg p-4 text-center font-bold transition">
+                ➕ New Entry
+            </a>
+        </div>
+    {% endif %}
+    
+    <!-- Emotion List -->
+    {% if emotion_logs %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for log in emotion_logs %}
+                <div class="bg-white border-l-4 border-green-600 rounded-lg shadow-lg p-6 hover:shadow-xl transition">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-2xl font-bold text-gray-800">{{ log.emotion }}</h3>
+                        <span class="bg-gradient-to-r from-green-400 to-green-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            {{ log.confidence }}%
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-500">{{ log.timestamp|date:"M d, Y · H:i" }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-16 bg-green-50 rounded-lg border-2 border-dashed border-green-300">
+            <span class="text-6xl mb-4 block">😊</span>
+            <p class="text-xl text-gray-700 font-medium">No emotions logged yet</p>
+            <p class="text-gray-500 mt-2">Start tracking your emotions to see patterns and get personalized suggestions</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'add_emotion' %}" class="inline-block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold mt-4">
+                    Log Your First Emotion
+                </a>
+            {% else %}
+                <p class="text-gray-600 mt-4"><a href="{% url 'login' %}" class="text-green-600 font-bold">Sign in</a> to track emotions</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

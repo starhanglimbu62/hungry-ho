@@ -1,0 +1,61 @@
+{% extends "app/base.html" %}
+
+{% block title %}Log Emotion - Hungry Ho{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">📝 How are you feeling?</h1>
+    <p class="text-gray-600 mb-8">Log your current emotion to help us provide better recommendations</p>
+    
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        
+        <div>
+            <label class="block text-gray-700 font-semibold mb-3">Select Your Emotion</label>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                {% for emo in emotions %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="emotion" value="{{ emo }}" required class="hidden peer">
+                        <div class="p-4 border-2 border-gray-200 rounded-lg text-center peer-checked:border-green-600 peer-checked:bg-green-50 hover:border-green-300 transition">
+                            <span class="text-3xl block mb-2">
+                                {% if emo == 'Happy' %}😊
+                                {% elif emo == 'Sad' %}😢
+                                {% elif emo == 'Angry' %}😠
+                                {% elif emo == 'Calm' %}😌
+                                {% elif emo == 'Excited' %}🤩
+                                {% elif emo == 'Tired' %}😴
+                                {% else %}😐
+                                {% endif %}
+                            </span>
+                            <span class="font-semibold text-gray-700">{{ emo }}</span>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div>
+            <label class="block text-gray-700 font-semibold mb-3">
+                Confidence Level: 
+                <span id="confidence-value" class="text-green-600 font-bold">75%</span>
+            </label>
+            <input type="range" id="confidence" name="confidence" min="0" max="100" value="75" 
+                   class="w-full h-3 bg-green-200 rounded-lg appearance-none cursor-pointer accent-green-600"
+                   oninput="document.getElementById('confidence-value').textContent = this.value + '%'">
+            <div class="flex justify-between text-sm text-gray-500 mt-2">
+                <span>Not Sure</span>
+                <span>Very Sure</span>
+            </div>
+        </div>
+        
+        <div class="flex gap-4 pt-4">
+            <button type="submit" class="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-3 rounded-lg transition">
+                ✓ Log Emotion
+            </button>
+            <a href="{% url 'emotions' %}" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 rounded-lg text-center transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

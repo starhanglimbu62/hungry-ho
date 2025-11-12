@@ -1,0 +1,28 @@
+# General
+*.pyc
+*.pyo
+*.db
+__pycache__/
+.DS_Store
+.env
+
+# Django/Backend
+venv/
+media/
+staticfiles/
+*.sqlite3
+migrations/
+
+# React Native/Mobile
+node_modules/
+.expo/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+*.bak
+*.swp
+android/
+ios/

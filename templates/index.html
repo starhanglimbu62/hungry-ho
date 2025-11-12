@@ -1,0 +1,290 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Ho - Smart Recipe System</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🍔 Hungry Ho</h1>
+                <p class="subtitle">Smart Recipe System</p>
+            </div>
+            
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#dashboard" class="nav-link active" data-section="dashboard">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </a></li>
+                    <li><a href="#emotions" class="nav-link" data-section="emotions">
+                        <span class="nav-icon">😊</span> Emotions
+                    </a></li>
+                    <li><a href="#recipes" class="nav-link" data-section="recipes">
+                        <span class="nav-icon">📖</span> Recipes
+                    </a></li>
+                    <li><a href="#pantry" class="nav-link" data-section="pantry">
+                        <span class="nav-icon">🥫</span> Pantry
+                    </a></li>
+                    <li><a href="#nutrition" class="nav-link" data-section="nutrition">
+                        <span class="nav-icon">🥗</span> Nutrition
+                    </a></li>
+                    <li><a href="#auth" class="nav-link" data-section="auth">
+                        <span class="nav-icon">🔐</span> Auth
+                    </a></li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>API v1.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h2 id="page-title">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search endpoints...">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="section active">
+                    <div class="section-header">
+                        <h2>Welcome to Hungry Ho</h2>
+                        <p>Your smart recipe recommendation system</p>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">😊</div>
+                            <h3>Emotion Tracking</h3>
+                            <p>Detect and log your emotions for personalized recommendations</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📖</div>
+                            <h3>Recipe Database</h3>
+                            <p>Browse thousands of recipes tailored to your mood</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🥫</div>
+                            <h3>Pantry Manager</h3>
+                            <p>Track your ingredients and plan meals efficiently</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🥗</div>
+                            <h3>Nutrition Info</h3>
+                            <p>Monitor calories, protein, and nutritional values</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-links">
+                        <h3>Quick Links</h3>
+                        <div class="links-grid">
+                            <a href="#emotions" class="quick-link-btn">Start Emotion Analysis</a>
+                            <a href="#recipes" class="quick-link-btn">Browse Recipes</a>
+                            <a href="#pantry" class="quick-link-btn">Manage Pantry</a>
+                            <a href="#nutrition" class="quick-link-btn">Track Nutrition</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Emotions Section -->
+                <section id="emotions" class="section">
+                    <div class="section-header">
+                        <h2>😊 Emotion Analysis</h2>
+                        <p>Upload your image or describe your current emotion</p>
+                    </div>
+
+                    <div class="card-container">
+                        <div class="card">
+                            <h3>Analyze Emotion</h3>
+                            <p>Upload an image to detect your current emotion</p>
+                            <div class="endpoint-info">
+                                <code>POST /api/emotions/analyze/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/emotions/analyze/')">Test Endpoint</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Emotion History</h3>
+                            <p>View your past emotion logs and trends</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/emotions/history/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/emotions/history/')">Test Endpoint</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recipes Section -->
+                <section id="recipes" class="section">
+                    <div class="section-header">
+                        <h2>📖 Recipe Management</h2>
+                        <p>Browse, suggest, and manage recipes</p>
+                    </div>
+
+                    <div class="card-container">
+                        <div class="card">
+                            <h3>Recipe Suggestions</h3>
+                            <p>Get personalized recipe suggestions based on your mood</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/recipes/suggestions/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/recipes/suggestions/')">Test Endpoint</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Accept Suggestion</h3>
+                            <p>Accept a recipe suggestion and save it</p>
+                            <div class="endpoint-info">
+                                <code>POST /api/recipes/suggestions/{id}/accept/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/recipes/suggestions/')">View Suggestions</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Eat Out</h3>
+                            <p>Get restaurant and dining recommendations</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/recipes/eat-out/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/recipes/eat-out/')">Test Endpoint</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pantry Section -->
+                <section id="pantry" class="section">
+                    <div class="section-header">
+                        <h2>🥫 Pantry Management</h2>
+                        <p>Track your ingredients and shopping list</p>
+                    </div>
+
+                    <div class="card-container">
+                        <div class="card">
+                            <h3>Pantry Items</h3>
+                            <p>View and manage your ingredient inventory</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/pantry/items/</code><br>
+                                <code>POST /api/pantry/items/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/pantry/items/')">View Items</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Shopping List</h3>
+                            <p>Create and manage your shopping list</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/pantry/shopping-list/</code><br>
+                                <code>POST /api/pantry/shopping-list/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/pantry/shopping-list/')">View List</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Nutrition Section -->
+                <section id="nutrition" class="section">
+                    <div class="section-header">
+                        <h2>🥗 Nutrition Tracking</h2>
+                        <p>Monitor your meals and nutritional intake</p>
+                    </div>
+
+                    <div class="card-container">
+                        <div class="card">
+                            <h3>Meal Tracking</h3>
+                            <p>Log and track your daily meals and calories</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/nutrition/tracking/</code><br>
+                                <code>POST /api/nutrition/tracking/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/nutrition/tracking/')">View Tracking</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Meal Plans</h3>
+                            <p>Create and view your meal plans</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/nutrition/meal-plans/</code><br>
+                                <code>POST /api/nutrition/meal-plans/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/nutrition/meal-plans/')">View Plans</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Auth Section -->
+                <section id="auth" class="section">
+                    <div class="section-header">
+                        <h2>🔐 Authentication</h2>
+                        <p>User registration, login, and profile management</p>
+                    </div>
+
+                    <div class="card-container">
+                        <div class="card">
+                            <h3>Register</h3>
+                            <p>Create a new user account</p>
+                            <div class="endpoint-info">
+                                <code>POST /api/auth/register/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/auth/register/')">Test Endpoint</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>User Profile</h3>
+                            <p>View and update your user profile</p>
+                            <div class="endpoint-info">
+                                <code>GET /api/auth/profile/</code><br>
+                                <code>PUT /api/auth/profile/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/auth/profile/')">View Profile</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Get JWT Token</h3>
+                            <p>Authenticate and get access token</p>
+                            <div class="endpoint-info">
+                                <code>POST /api/token/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/token/')">Get Token</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Refresh Token</h3>
+                            <p>Refresh your JWT access token</p>
+                            <div class="endpoint-info">
+                                <code>POST /api/token/refresh/</code>
+                            </div>
+                            <button class="btn btn-primary" onclick="testEndpoint('/api/token/refresh/')">Refresh Token</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for API responses -->
+    <div id="responseModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>API Response</h2>
+            <div id="responseBody"></div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

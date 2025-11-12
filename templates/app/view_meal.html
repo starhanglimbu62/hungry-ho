@@ -1,0 +1,181 @@
+{% extends 'app/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8 px-4">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Back Button -->
+        <a href="{% url 'home' %}" class="text-green-600 hover:text-green-700 font-semibold mb-6 inline-block">
+            ← Back to Recipes
+        </a>
+        
+        <!-- Recipe Header -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                
+                <!-- Recipe Image -->
+                <div>
+                    {% if meal.strMealThumb %}
+                        <img src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}" class="w-full h-96 object-cover rounded-lg shadow-md">
+                    {% else %}
+                        <div class="w-full h-96 bg-gradient-to-br from-green-200 to-yellow-200 rounded-lg flex items-center justify-center">
+                            <span class="text-8xl">🍽️</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Recipe Info -->
+                <div class="flex flex-col justify-center">
+                    <h1 class="text-4xl font-bold text-gray-800 mb-4">{{ meal.strMeal }}</h1>
+                    
+                    <!-- Tags -->
+                    <div class="mb-6">
+                        {% if meal.strCategory %}
+                            <span class="inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-semibold mr-2 mb-2">
+                                📂 {{ meal.strCategory }}
+                            </span>
+                        {% endif %}
+                        
+                        {% if meal.strArea %}
+                            <span class="inline-block bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full text-sm font-semibold mr-2 mb-2">
+                                🌍 {{ meal.strArea }}
+                            </span>
+                        {% endif %}
+                        
+                        {% if meal.strTags %}
+                            {% for tag in meal.strTags|split:',' %}
+                                <span class="inline-block bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs mr-2 mb-2">
+                                    {{ tag }}
+                                </span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Details -->
+                    <div class="space-y-3 mb-6">
+                        {% if meal.strCategory %}
+                            <p class="text-gray-700">
+                                <span class="font-semibold text-green-600">Type:</span> {{ meal.strCategory }}
+                            </p>
+                        {% endif %}
+                        
+                        {% if meal.strArea %}
+                            <p class="text-gray-700">
+                                <span class="font-semibold text-green-600">Cuisine:</span> {{ meal.strArea }}
+                            </p>
+                        {% endif %}
+                        
+                        {% if meal.strTags %}
+                            <p class="text-gray-700">
+                                <span class="font-semibold text-green-600">Tags:</span> {{ meal.strTags }}
+                            </p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3">
+                        {% if meal.strYoutube %}
+                            <a href="{{ meal.strYoutube }}" target="_blank" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg text-center transition">
+                                📺 Watch on YouTube
+                            </a>
+                        {% endif %}
+                        <button onclick="window.print()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition">
+                            🖨️ Print Recipe
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ingredients & Instructions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Ingredients Column -->
+            <div class="md:col-span-1">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 pb-3 border-b-2 border-green-600">
+                        📋 Ingredients
+                    </h2>
+                    
+                    <ul class="space-y-3">
+                        {% for ingredient in meal.ingredients %}
+                            <li class="flex justify-between items-start p-3 bg-gray-50 rounded-lg hover:bg-green-50 transition">
+                                <span class="font-semibold text-gray-700">{{ ingredient.name }}</span>
+                                <span class="text-green-600 font-bold text-sm ml-2">{{ ingredient.measure }}</span>
+                            </li>
+                        {% empty %}
+                            <li class="text-gray-500 italic">No ingredients available</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Instructions Column -->
+            <div class="md:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 pb-3 border-b-2 border-yellow-500">
+                        👨‍🍳 Instructions
+                    </h2>
+                    
+                    {% if meal.strInstructions %}
+                        <div class="prose prose-sm max-w-none">
+                            {% with instructions=meal.strInstructions|split:'.' %}
+                                <ol class="space-y-4 list-decimal list-inside">
+                                    {% for step in instructions %}
+                                        {% if step|length > 5 %}
+                                            <li class="text-gray-700 leading-relaxed">
+                                                {{ step|truncatewords:50 }}.
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ol>
+                            {% endwith %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 italic">Instructions not available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Additional Info -->
+        {% if meal.strSource or meal.strYoutube %}
+            <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-6 mt-8">
+                <h3 class="text-lg font-bold text-blue-900 mb-3">ℹ️ Additional Information</h3>
+                
+                {% if meal.strSource %}
+                    <p class="text-blue-800 mb-2">
+                        <span class="font-semibold">Source:</span> 
+                        <a href="{{ meal.strSource }}" target="_blank" class="text-blue-600 hover:underline">
+                            View on original source
+                        </a>
+                    </p>
+                {% endif %}
+                
+                {% if meal.strYoutube %}
+                    <p class="text-blue-800">
+                        <span class="font-semibold">Video:</span> 
+                        <a href="{{ meal.strYoutube }}" target="_blank" class="text-blue-600 hover:underline">
+                            Watch cooking video on YouTube
+                        </a>
+                    </p>
+                {% endif %}
+            </div>
+        {% endif %}
+        
+    </div>
+</div>
+
+<!-- Print Styles -->
+<style>
+    @media print {
+        .no-print {
+            display: none;
+        }
+        body {
+            background-color: white;
+        }
+    }
+</style>
+
+{% endblock %}

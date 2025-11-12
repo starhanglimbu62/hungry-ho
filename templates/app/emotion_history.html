@@ -1,0 +1,53 @@
+{% extends "app/base.html" %}
+
+{% block title %}Emotion History - Hungry Ho{% endblock %}
+
+{% block content %}
+<h2>📈 Your Emotion History</h2>
+
+<div class="grid" style="margin: 2rem 0;">
+    <div class="card">
+        <h3>Total Logged</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ stats.total }}</p>
+    </div>
+    
+    <div class="card">
+        <h3>Happy</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #28a745;">{{ stats.happy }}</p>
+    </div>
+    
+    <div class="card">
+        <h3>Calm</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #17a2b8;">{{ stats.calm }}</p>
+    </div>
+    
+    <div class="card">
+        <h3>Sad</h3>
+        <p style="font-size: 2rem; font-weight: bold; color: #ffc107;">{{ stats.sad }}</p>
+    </div>
+</div>
+
+<h3 style="margin-top: 2rem; margin-bottom: 1rem;">Recent Logs</h3>
+
+{% if emotion_logs %}
+    <div class="grid">
+        {% for log in emotion_logs %}
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3>{{ log.emotion }}</h3>
+                        <p style="font-size: 0.9rem; color: #999;">{{ log.timestamp|date:"M d, Y H:i" }}</p>
+                    </div>
+                    <span style="display: inline-block; background: #667eea; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem;">
+                        {{ log.confidence }}%
+                    </span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="text-align: center; color: #999;">No emotion logs yet</p>
+{% endif %}
+
+<a href="{% url 'emotions' %}" class="btn" style="margin-top: 2rem;">Back to Emotions</a>
+{% endblock %}

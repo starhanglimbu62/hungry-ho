@@ -1,0 +1,59 @@
+{% extends "app/base.html" %}
+
+{% block title %}{{ recipe.name }} - Hungry Ho{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 2rem;">
+    <h2>{{ recipe.name }}</h2>
+    <a href="{% url 'recipes' %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <div>
+        {% if recipe.image_url %}
+            <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" 
+                 style="width: 100%; border-radius: 8px; margin-bottom: 1rem;">
+        {% else %}
+            <div style="background: #f8f9fa; padding: 3rem; border-radius: 8px; text-align: center; color: #999;">
+                No image available
+            </div>
+        {% endif %}
+    </div>
+    
+    <div>
+        <div class="card">
+            <h3>Recipe Information</h3>
+            <p><strong>Mood Category:</strong> {{ recipe.mood_category }}</p>
+            <p><strong>Calories:</strong> {{ recipe.calories }} kcal</p>
+            
+            {% if recipe.nutrition %}
+                <h4 style="margin-top: 1.5rem;">Nutrition</h4>
+                <ul style="list-style: none; padding: 0;">
+                    {% for key, value in recipe.nutrition.items %}
+                        <li style="padding: 0.25rem 0;">{{ key|title }}: {{ value }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            
+            {% if user.is_authenticated %}
+                <form method="POST" style="margin-top: 1.5rem;">
+                    {% csrf_token %}
+                    <input type="hidden" name="save_recipe" value="1">
+                    {% if is_saved %}
+                        <button type="submit" class="btn" style="background: #28a745; width: 100%;">✓ Saved</button>
+                    {% else %}
+                        <button type="submit" class="btn" style="width: 100%;">Save Recipe</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 2rem;">
+    <h3>Instructions</h3>
+    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; white-space: pre-wrap;">
+        {{ recipe.instructions }}
+    </div>
+</div>
+{% endblock %}

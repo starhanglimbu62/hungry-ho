@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hungry Ho - API Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🍔 Hungry Ho API</h1>
+                <p class="subtitle">Smart Recipe Recommendation System</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <h2>Welcome to Hungry Ho</h2>
+                <p>A comprehensive API for managing recipes, nutrition, emotions, and your pantry inventory.</p>
+            </section>
+
+            <!-- API Endpoints Grid -->
+            <section class="endpoints-section">
+                <h2>API Endpoints</h2>
+                <div class="endpoints-grid">
+                    <!-- Admin -->
+                    <div class="endpoint-card">
+                        <div class="endpoint-icon">⚙️</div>
+                        <h3>Admin Panel</h3>
+                        <p>Manage all application data</p>
+                        <a href="/admin/" class="btn btn-primary">Go to Admin</a>
+                    </div>
+
+                    <!-- Authentication -->
+                    <div class="endpoint-card">
+                        <div class="endpoint-icon">🔐</div>
+                        <h3>Authentication</h3>
+                        <p>User registration and profile management</p>
+                        <div class="endpoint-links">
+                            <a href="/api/auth/register/" class="btn btn-secondary">Register</a>
+                            <a href="/api/auth/profile/" class="btn btn-secondary">Profile</a>
+                        </div>
+                    </div>
+
+                    <!-- Emotions -->
+                    <div class="endpoint-card">
+                        <div class="endpoint-icon">😊</div>
+                        <h3>Emotions</h3>
+                        <p>Emotion detection and logging</p>
+                        <div class="endpoint-links">
+                            <a href="/api/emotions/" class="btn btn-secondary">View Endpoint</a>
+                        </div>
+                    </div>
+
+                    <!-- Pantry -->
+                    <div class="endpoint-card">
+                        <div class="endpoint-icon">🥫</div>
+                        <h3>Pantry</h3>
+                        <p>Manage your ingredients and inventory</p>
+                        <div class="endpoint-links">
+                            <a href="/api/pantry/" class="btn btn-secondary">View Endpoint</a>
+                        </div>
+                    </div>
+
+                    <!-- Recipes -->
+                    <div class="endpoint-card">
+                        <div class="endpoint-icon">📖</div>
+                        <h3>Recipes</h3>
+                        <p>Browse and manage recipes</p>
+                        <div class="endpoint-links">
+                            <a href="/api/recipes/" class="btn btn-secondary">View Endpoint</a>
+                        </div>
+                    </div>
+
+                    <!-- Nutrition -->
+                    <div class="endpoint-card">
+                        <div class="endpoint-icon">🥗</div>
+                        <h3>Nutrition</h3>
+                        <p>Track meals and nutritional information</p>
+                        <div class="endpoint-links">
+                            <a href="/api/nutrition/" class="btn btn-secondary">View Endpoint</a>
+                        </div>
+                    </div>
+
+                    <!-- Token Management -->
+                    <div class="endpoint-card">
+                        <div class="endpoint-icon">🔑</div>
+                        <h3>Token Management</h3>
+                        <p>JWT Authentication tokens</p>
+                        <div class="endpoint-links">
+                            <a href="/api/token/" class="btn btn-secondary">Get Token</a>
+                            <a href="/api/token/refresh/" class="btn btn-secondary">Refresh Token</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Start Section -->
+            <section class="quickstart-section">
+                <h2>Quick Start</h2>
+                <div class="quickstart-content">
+                    <div class="quickstart-step">
+                        <h3>Step 1: Register</h3>
+                        <p>Create a new user account</p>
+                        <code>POST /api/auth/register/</code>
+                    </div>
+                    <div class="quickstart-step">
+                        <h3>Step 2: Get Token</h3>
+                        <p>Authenticate and get JWT token</p>
+                        <code>POST /api/token/</code>
+                    </div>
+                    <div class="quickstart-step">
+                        <h3>Step 3: Make Requests</h3>
+                        <p>Use the token for API requests</p>
+                        <code>Authorization: Bearer &lt;token&gt;</code>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="features-section">
+                <h2>Features</h2>
+                <ul class="features-list">
+                    <li>👤 User authentication with JWT tokens</li>
+                    <li>😊 Emotion-based recipe recommendations</li>
+                    <li>🥫 Pantry inventory management</li>
+                    <li>📖 Comprehensive recipe database</li>
+                    <li>🥗 Nutritional tracking and analysis</li>
+                    <li>🔐 Secure API endpoints</li>
+                </ul>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Hungry Ho - Smart Recipe System</p>
+            <p class="version">API Version 1.0</p>
+        </footer>
+    </div>
+
+    <script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>
