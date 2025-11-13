@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="static/images/logo.png" alt="Hungry Ho Logo" width="300" height="auto">
+</div>
+
 # Hungry Ho
 
 A recipe discovery and meal planning application with web, mobile, and PWA support.
