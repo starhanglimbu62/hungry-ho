@@ -125,6 +125,19 @@ def view_meal(request, meal_id):
         messages.error(request, 'Recipe not found!')
         return redirect('home')
     
+    # Parse tags from comma-separated string
+    if meal.get('strTags'):
+        meal['tags_list'] = [tag.strip() for tag in meal['strTags'].split(',') if tag.strip()]
+    else:
+        meal['tags_list'] = []
+    
+    # Parse instructions from period-separated string into steps
+    if meal.get('strInstructions'):
+        steps = [step.strip() for step in meal['strInstructions'].split('.') if step.strip()]
+        meal['instructions_list'] = steps
+    else:
+        meal['instructions_list'] = []
+    
     context = {'meal': meal}
     return render(request, 'app/view_meal.html', context)
 

@@ -42,8 +42,8 @@
                             </span>
                         {% endif %}
                         
-                        {% if meal.strTags %}
-                            {% for tag in meal.strTags|split:',' %}
+                        {% if meal.tags_list %}
+                            {% for tag in meal.tags_list %}
                                 <span class="inline-block bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs mr-2 mb-2">
                                     {{ tag }}
                                 </span>
@@ -117,19 +117,17 @@
                         👨‍🍳 Instructions
                     </h2>
                     
-                    {% if meal.strInstructions %}
+                    {% if meal.instructions_list %}
                         <div class="prose prose-sm max-w-none">
-                            {% with instructions=meal.strInstructions|split:'.' %}
-                                <ol class="space-y-4 list-decimal list-inside">
-                                    {% for step in instructions %}
-                                        {% if step|length > 5 %}
-                                            <li class="text-gray-700 leading-relaxed">
-                                                {{ step|truncatewords:50 }}.
-                                            </li>
-                                        {% endif %}
-                                    {% endfor %}
-                                </ol>
-                            {% endwith %}
+                            <ol class="space-y-4 list-decimal list-inside">
+                                {% for step in meal.instructions_list %}
+                                    {% if step|length > 5 %}
+                                        <li class="text-gray-700 leading-relaxed">
+                                            {{ step }}.
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ol>
                         </div>
                     {% else %}
                         <p class="text-gray-500 italic">Instructions not available</p>
