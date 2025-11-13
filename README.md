@@ -1,141 +1,200 @@
 # Hungry Ho
 
-A friendly, slightly hungry recipe web app and companion Expo mobile client.
+A recipe discovery and meal planning application with web, mobile, and PWA support.
 
-Think of this as a place where recipes and code meet — no actual cooking required (but hey, if your phone starts sizzling, unplug it).
+## Overview
 
-This repository contains:
+Hungry Ho is a full-stack application designed to help users discover, save, and manage recipes. The project includes a Django backend with a Tailwind CSS frontend, a native mobile app built with Expo, and Progressive Web App (PWA) support for cross-platform accessibility.
 
-- A Django backend (web pages + small JSON endpoints)
-- A Tailwind-styled web UI (green & yellow theme)
-- PWA support (manifest + simple service worker)
-- An Expo-based mobile client in `mobile-app/` with developer helpers
-
-Table of contents
-- Features
-- Quick start (Web / Backend)
-- Mobile (Expo) development
-- PWA notes
-- Useful endpoints
-- Production checklist
-- Troubleshooting & git recovery notes
-- Contributing
-- License
+**Tech Stack:**
+- Backend: Django 5.2 + Django REST Framework
+- Frontend: Tailwind CSS
+- Mobile: Expo / React Native
+- Database: SQLite (development)
+- Recipe Data: TheMealDB (free, no API key required)
 
 ## Features
 
-- Browse recipes on the dashboard (powered by an embedded recipe integration)
-- View full recipe pages on-site (no redirecting to external recipe pages)
-- Lightweight caching for recipe lookups (keeps TheMealDB calls polite)
-- PWA-ready: installable manifest + service worker for offline-ish behavior
-- Expo mobile client: use `mobile-app/` for Android/iOS development
+- **Recipe Discovery**: Search and browse recipes with a responsive UI
+- **Detailed Recipe Pages**: View full ingredient lists, instructions, and preparation details on-site
+- **Caching**: Optimized API calls with server-side caching for improved performance
+- **PWA Support**: Install as a standalone app on supported devices with offline-first service worker
+- **Mobile Client**: Native iOS and Android support via Expo
+- **User Features**: Authentication, dietary preferences, pantry tracking, meal planning, and emotion logging
 
-## Quick start — Web / Backend (development)
+## Installation & Setup
 
-Prerequisites
+### Prerequisites
 
-- Windows / macOS / Linux
-- Python 3.11+ (a virtual environment is recommended)
-- Node.js + npm (for the mobile app and some helper scripts)
+- Python 3.11 or higher
+- Node.js 16+ and npm
+- Git
 
-Recommended (PowerShell on Windows):
+### Backend Setup (Django)
 
-1. Create & activate the venv
+1. **Clone the repository and navigate to the project:**
+
+```powershell
+git clone https://github.com/LakheLimbu/hungry-ho.git
+cd hungry-ho
+```
+
+2. **Create and activate a Python virtual environment:**
 
 ```powershell
 python -m venv env
 .\env\Scripts\Activate.ps1
 ```
 
-2. Install Python dependencies
+3. **Install Python dependencies:**
 
 ```powershell
 pip install -r requirement.txt
 ```
 
-3. Apply migrations and collect static (if needed)
+4. **Run database migrations:**
 
 ```powershell
 python manage.py migrate
-# (optional) python manage.py collectstatic --noinput
 ```
 
-4. Start the dev server (recommended — uses helper that binds to 0.0.0.0 for device testing)
+5. **Start the development server:**
 
 ```powershell
 .\scripts\run_dev.ps1
-# or, if you prefer plain Django:
-python manage.py runserver 0.0.0.0:8000
 ```
 
-Notes
+The server will start on `http://0.0.0.0:8000/` and is accessible via `http://127.0.0.1:8000/` on your local machine.
 
-- The `scripts/run_dev.ps1` helper starts the Django dev server bound to all interfaces so you can test from mobile devices on the same LAN.
-- There is a lightweight health endpoint at `/api/ping/` to verify the backend is reachable.
+### Frontend
 
-## Mobile development (Expo)
+The web frontend is built into the Django templates and uses Tailwind CSS for styling. No additional build step is required for development.
 
-The mobile code lives in `mobile-app/`.
+**Color Scheme:** Green and Yellow
+**Responsive:** Yes, works on desktop, tablet, and mobile browsers
 
-1. Install node deps
+## Mobile Development (Expo)
+
+The Expo mobile app is located in the `mobile-app/` directory.
+
+### Setup
+
+1. **Navigate to the mobile app directory:**
 
 ```powershell
 cd mobile-app
 npm install
 ```
 
-2. Point the mobile app at your running backend
+2. **Configure the backend connection:**
 
-The mobile client includes a tiny helper script that writes a `src/config/backend.js` developer override. For Android emulators use `http://10.0.2.2:8000` as the backend URL.
+For development, you need to point the mobile app at your running Django server. The project includes a helper script:
 
 ```powershell
-# from repository root
-cd mobile-app
 npm run set-backend -- http://10.0.2.2:8000
-# then start expo
-npx expo start --tunnel
 ```
 
-Tips
+For Android emulator, use `http://10.0.2.2:8000`. For physical devices on your LAN, use your machine's IP address (e.g., `http://192.168.1.100:8000`).
 
-- If you use a physical device, start the Django server with `scripts/run_dev.ps1` (binds to 0.0.0.0) and set the backend URL to your machine's LAN IP, e.g. `http://192.168.1.42:8000`.
-- If your phone can't reach your machine directly, use a tunnel (ngrok) or Expo's tunnel mode (`expo start --tunnel`).
+3. **Start the Expo development server:**
 
-## PWA notes
+```powershell
+npx expo start
+```
 
-- A minimal `static/manifest.json` and `static/js/sw.js` (service worker) are included.
-- For local testing: visit the site in a Chromium browser, open DevTools > Application to inspect the manifest and service worker, and try "Install" to add to home screen.
-- The current service worker uses a simple cache-first approach for a few static assets. For production, consider using Workbox or a more robust caching strategy.
+Then select your target platform:
+- Press `a` for Android emulator
+- Press `i` for iOS simulator
+- Press `w` for web preview
 
-## Useful endpoints & pages
+### Additional Notes
 
-- Homepage / dashboard — lists recipes and search (see `/`)
-- Full recipe page — `/recipes/meal/<id>/` (replace `<id>` with the recipe id)
-- Health check — `/api/ping/` (returns JSON with status and timestamp)
+- For testing on a physical device, ensure it's on the same network as your development machine
+- The helper script creates a `src/config/backend.js` file that overrides the default backend URL during development
+- For network issues, use Expo's tunnel mode: `npx expo start --tunnel`
 
-Note: recipes are fetched from a free public source and cached on the backend so the site serves recipe detail pages locally.
+## Progressive Web App (PWA)
 
-## Production checklist (short)
+The application supports PWA installation with offline capabilities.
 
-1. SECURITY
+### Features
 
-- Set `DEBUG = False` in `hungryho/settings.py` for production.
-- Use a strong `SECRET_KEY` (do not commit it). Prefer environment variables.
-- Limit CORS to required origins (replace `CORS_ALLOW_ALL_ORIGINS = True` with `CORS_ALLOWED_ORIGINS` in production).
+- Installable manifest (`static/manifest.json`)
+- Service worker for caching (`static/js/sw.js`)
+- Add to home screen on supported browsers
 
-2. DEPLOY
+### Testing PWA Locally
 
-- Use a production WSGI server (gunicorn/uvicorn) behind a reverse proxy (nginx).
-- Serve static files from a CDN or via the web server.
-- Use HTTPS and configure HSTS.
+1. Open the app in a Chromium-based browser (Chrome, Edge, etc.)
+2. Open DevTools (F12) → Application tab
+3. Check the "Manifest" and "Service Workers" sections
+4. Click "Install" when prompted or use the browser's install button
 
-3. MOBILE
+## API Endpoints
 
-- For Expo apps, set up EAS or build pipelines for production builds.
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Home page with recipe dashboard |
+| `/recipes/meal/<meal_id>/` | GET | Full recipe detail page |
+| `/api/ping/` | GET | Health check endpoint (JSON) |
+| `/search?search=<query>` | GET | Search recipes |
 
-## Troubleshooting & git recovery notes
+## Project Structure
 
-- If files seem missing after a push or after opening the repo elsewhere, try a safe refresh:
+```
+hungry-ho/
+├── hungryho/              # Django project settings
+├── recipes/               # Recipe management app
+├── emotions/              # Emotion tracking app
+├── nutrition/             # Nutrition tracking app
+├── pantry/                # Pantry management app
+├── users/                 # User management and authentication
+├── templates/             # Django HTML templates
+├── static/                # Static files (CSS, JS, images)
+├── mobile-app/            # Expo/React Native mobile app
+├── documentation/         # Project documentation
+├── scripts/               # Development scripts
+└── manage.py              # Django management command
+```
+
+## Deployment
+
+### Production Checklist
+
+Before deploying to production:
+
+1. **Security**
+   - Set `DEBUG = False` in `hungryho/settings.py`
+   - Use environment variables for `SECRET_KEY` and sensitive data
+   - Update `ALLOWED_HOSTS` with your domain
+   - Configure CORS origins properly (replace `CORS_ALLOW_ALL_ORIGINS = True`)
+
+2. **Server Setup**
+   - Use a production WSGI server (Gunicorn, uWSGI)
+   - Run behind a reverse proxy (Nginx, Apache)
+   - Use HTTPS with valid SSL certificates
+   - Configure HSTS headers
+
+3. **Database**
+   - Migrate to PostgreSQL or MySQL for production
+   - Set up regular backups
+   - Configure connection pooling
+
+4. **Static Files**
+   - Collect static files: `python manage.py collectstatic`
+   - Serve via CDN or static file server
+
+5. **Mobile App**
+   - Build production app with EAS: `eas build --platform all`
+   - Generate and sign APK/IPA for app stores
+
+See `documentation/PRODUCTION_MOBILE.md` for detailed deployment instructions.
+
+## Troubleshooting
+
+### Missing Files After Git Operations
+
+If you encounter missing files after pushing or cloning:
 
 ```powershell
 git fetch origin
@@ -143,26 +202,45 @@ git checkout main
 git pull origin main
 ```
 
-- This project has a recovery snapshot in the `backup-recovered` branch (if you ever need to compare or restore).
+This project maintains a backup branch `backup-recovered` if you need to reference or restore previous state.
 
-- If you're not sure about a command, ask — better to be cautious than to accidentally delete a file you love.
+### Server Connection Issues (Mobile)
+
+- Verify Django server is running and accessible on your machine
+- Check firewall settings allow incoming connections on port 8000
+- For physical devices, ensure they're on the same network
+- Try using the LAN IP address instead of localhost
+
+### Recipe Data Not Loading
+
+- Verify internet connection (recipes are fetched from TheMealDB)
+- Check browser console for API errors
+- The API has rate limits; wait a few seconds and try again
 
 ## Contributing
 
-All contributions are welcome. Small, human-looking commits are preferred (short message, explain why). A few guidelines:
+We welcome contributions to Hungry Ho. Please follow these guidelines:
 
-- Run linters/tests (if present) before opening a PR.
-- Keep UI changes focused and incremental.
-- For mobile changes, test both Android and iOS where possible.
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature-name`
+3. Make your changes and test thoroughly
+4. Commit with clear messages: `git commit -m "Add feature: description"`
+5. Push to your fork and create a pull request
 
-If you want, open an issue with the feature idea and I (or someone else) can help implement it. Bonus points for including a tasty recipe.
+**Testing:** Run any existing tests before submitting a PR.
+
+**Code Style:** Follow PEP 8 for Python and standard JavaScript/TypeScript conventions.
 
 ## License
 
-This repository does not include a license file by default — add one (MIT is friendly) if you intend to allow reuse.
+This project is provided as-is without a specified license. If you plan to distribute or reuse this code, please add an appropriate license file (MIT recommended).
+
+## Support
+
+For issues, questions, or feature requests, please open an issue on GitHub or contact the maintainers.
 
 ---
 
-Thanks for building Hungry Ho! If the README hasn't convinced you to make dinner yet, at least your codebase will look a little more appetizing. Questions? Ask away — I promise not to critique your spice choices.
+**Last Updated:** November 2025
 
 
