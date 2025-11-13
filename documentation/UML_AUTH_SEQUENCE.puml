@@ -1,0 +1,69 @@
+@startuml HungryHo_AuthSequence
+!theme default
+title Hungry Ho - User Authentication Sequence Diagram
+
+actor User
+participant Browser
+participant Django as "Django\nBackend"
+participant Database as "SQLite\nDB"
+participant Sessions as "Session\nStore"
+
+== User Registration ==
+
+User -> Browser: Fills registration form\n(username, email, password)
+Browser -> Django: POST /register
+Django -> Django: Validate input\nCheck if username exists
+Database -> Database: Query for existing user
+Database --> Django: No user found (OK)
+
+Django -> Django: Hash password\nCreate User object
+Django -> Database: Save new User
+Database --> Django: User created (ID: xyz)
+
+Django -> Django: Create UserProfile\nfor new user
+Django -> Database: Save UserProfile
+Database --> Django: UserProfile created
+
+Django -> Browser: Redirect to /login\nwith success message
+Browser --> User: "Account created!\nPlease login."
+
+== User Login ==
+
+User -> Browser: Enters username & password\n(on login form)
+Browser -> Django: POST /login
+Django -> Database: Query User by username
+Database --> Django: User found
+Django -> Django: Verify password hash\nMatch with input
+
+alt Password matches
+    Django -> Sessions: Create session token
+    Sessions --> Django: Session stored
+    Django -> Browser: Set session cookie\nRedirect to /home
+    Browser --> User: Logged in! Redirected to home
+else Password doesn't match
+    Django -> Browser: Display error message
+    Browser --> User: "Invalid credentials"
+end
+
+== User Access Protected Page ==
+
+User -> Browser: Clicks on "Profile" link
+Browser -> Django: GET /profile\n(includes session cookie)
+Django -> Sessions: Verify session is valid
+Sessions --> Django: Session valid & authenticated
+
+Django -> Database: Query UserProfile\nfor authenticated user
+Database --> Django: UserProfile data
+Django -> Browser: Render profile.html\nwith user data
+Browser --> User: Display profile page
+
+== User Logout ==
+
+User -> Browser: Clicks "Logout" button
+Browser -> Django: GET /logout
+Django -> Sessions: Invalidate session
+Sessions --> Django: Session destroyed
+Django -> Browser: Clear session cookie\nRedirect to /home
+Browser --> User: Logged out successfully
+
+@enduml

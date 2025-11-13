@@ -1,0 +1,42 @@
+@startuml HungryHo_RecipeWorkflow
+!theme default
+title Hungry Ho - Recipe Discovery & Viewing Sequence Diagram
+
+actor User
+participant Browser
+participant Django as "Django\nBackend"
+participant Cache as "Cache\nLayer"
+participant TheMealDB as "TheMealDB\nAPI"
+participant Database as "SQLite\nDB"
+
+User -> Browser: Opens Hungry Ho
+Browser -> Django: GET /
+Django -> Cache: Check cached recipes
+Cache --> Django: Cache empty or expired
+Django -> TheMealDB: Fetch random meals\n(search.php or random.php)
+TheMealDB --> Django: Meal data JSON
+Django -> Cache: Store meals (TTL: 3600s)
+Django -> Browser: Render home.html\nwith meal cards
+Browser --> User: Display recipe dashboard
+
+User -> Browser: Clicks on a recipe
+Browser -> Django: GET /recipes/meal/<meal_id>/
+Django -> Cache: Check meal details cache
+Cache --> Django: Not in cache
+Django -> TheMealDB: Lookup meal\n(lookup.php?i=<meal_id>)
+TheMealDB --> Django: Full meal details
+
+Django -> Django: Parse ingredients\nSplit instructions\nBuild ingredients list
+
+Django -> Cache: Cache meal details (TTL: 3600s)
+Django -> Browser: Render view_meal.html\nwith full recipe
+Browser --> User: Display recipe page\n(ingredients, instructions,\nnutrition, links)
+
+User -> Browser: Clicks "Watch on YouTube"
+Browser -> User: Opens YouTube link in new tab
+
+User -> Browser: Clicks "Print Recipe"
+Browser -> Browser: Trigger print dialog
+User -> Browser: Prints recipe
+
+@enduml
