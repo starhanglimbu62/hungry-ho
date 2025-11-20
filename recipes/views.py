@@ -2,8 +2,10 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
-from .models import RecipeSuggestion, Recipe
+from .models import RecipeSuggestion, Recipe, RecipeIngredient
 from .serializers import RecipeSerializer
+from .services import RecipeSuggestionService, EMOTION_TO_CATEGORY
+from pantry.models import UserPantry, Ingredient
 
 class SuggestionsView(APIView):
     permission_classes = []
@@ -11,25 +13,59 @@ class SuggestionsView(APIView):
     def get(self, request):
         try:
             emotion = request.query_params.get('emotion', '')
-            
-            # Get recipes from database
-            recipes = Recipe.objects.all()
-            
-            if emotion:
-                recipes = recipes.filter(mood_category=emotion)
-            
-            if recipes.exists():
+            # If user is authenticated, return pantry-only suggestions (no fallback)
+            if request.user and request.user.is_authenticated:
+                # Check user's pantry first
+                pantry_ids = set(UserPantry.objects.filter(user=request.user).values_list('ingredient__id', flat=True))
+                if not pantry_ids:
+                    return Response({
+                        "count": 0,
+                        "message": "Pantry is empty",
+                        "emotion": emotion or "all",
+                        "data": []
+                    }, status=status.HTTP_200_OK)
+
+                service = RecipeSuggestionService()
+                suggestions = service.get_suggestions(request.user, emotion)
+
+                # Build enriched response with matching / missing ingredients
+                enriched = []
+                for recipe in suggestions:
+                    req_ings = RecipeIngredient.objects.filter(recipe=recipe).select_related('ingredient')
+                    req_list = [ri.ingredient for ri in req_ings]
+                    matching = [ing.name for ing in req_list if ing.id in pantry_ids]
+                    missing = [ing.name for ing in req_list if ing.id not in pantry_ids]
+                    match_ratio = (len(matching) / len(req_list)) if req_list else 0
+                    rd = RecipeSerializer(recipe).data
+                    enriched.append({
+                        "recipe": rd,
+                        "matching_ingredients": matching,
+                        "missing_ingredients": missing,
+                        "match_ratio": round(match_ratio, 2),
+                        "source": "pantry+emotion"
+                    })
+
+                if not enriched:
+                    return Response({
+                        "count": 0,
+                        "message": "No recipes found that can be made entirely from your pantry for this emotion",
+                        "emotion": emotion or "all",
+                        "data": []
+                    }, status=status.HTTP_200_OK)
+
                 return Response({
-                    "count": recipes.count(),
+                    "count": len(enriched),
                     "emotion": emotion or "all",
-                    "data": RecipeSerializer(recipes, many=True).data
+                    "data": enriched,
                 }, status=status.HTTP_200_OK)
-            else:
-                return Response({
-                    "count": 0,
-                    "message": "No recipes found",
-                    "emotion": emotion or "all"
-                }, status=status.HTTP_200_OK)
+
+            # Not authenticated: don't return emotion-only suggestions — require auth for pantry suggestions
+            return Response({
+                "count": 0,
+                "message": "Authentication required to suggest recipes from pantry",
+                "emotion": emotion or "all",
+                "data": []
+            }, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
