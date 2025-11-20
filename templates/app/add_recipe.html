@@ -45,6 +45,26 @@
             <label for="nutrition">Nutrition JSON</label>
             <textarea id="nutrition" name="nutrition" placeholder='{"protein": "10g", "carbs": "50g", "fat": "5g"}'>{}</textarea>
         </div>
+
+        <div class="form-group">
+            <label for="ingredients">Ingredients *</label>
+            <textarea id="ingredients" name="ingredients" rows="4" placeholder="Enter ingredients, separated by commas" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="prep_time">Preparation Time (minutes) *</label>
+            <input type="number" id="prep_time" name="prep_time" required>
+        </div>
+
+        <div class="form-group">
+            <label for="difficulty">Difficulty Level *</label>
+            <select id="difficulty" name="difficulty" required>
+                <option value="">-- Select difficulty --</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+        </div>
         
         <button type="submit" class="btn" style="width: 100%;">Add Recipe</button>
         <a href="{% url 'recipes' %}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem; text-align: center;">Cancel</a>

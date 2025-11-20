@@ -110,9 +110,11 @@ def index(request):
         context['pantry_items'] = UserPantry.objects.filter(user=request.user).count()
         context['meal_plans'] = MealPlan.objects.filter(user=request.user).count()
         context['recent_emotions'] = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')[:5]
+        context['pantry_ingredients'] = list(UserPantry.objects.filter(user=request.user).values_list('ingredient__name', flat=True))
     else:
         context['emotions_count'] = EmotionLog.objects.count()
         context['recipes_count'] = Recipe.objects.count()
+        context['pantry_ingredients'] = []
     
     return render(request, 'app/home.html', context)
 
@@ -458,3 +460,22 @@ def meal_plans(request):
     
     context = {'plans': plans}
     return render(request, 'app/meal_plans.html', context)
+
+
+@login_required
+def user_dashboard(request):
+    """Display user's pantry ingredients and recipes made using them."""
+    pantry_items = UserPantry.objects.filter(user=request.user).select_related('ingredient')
+    pantry_ingredients = [item.ingredient for item in pantry_items]
+
+    # Fetch recipes that can be made using pantry ingredients
+    pantry_ingredient_ids = [item.ingredient.id for item in pantry_items]
+    recipes = Recipe.objects.filter(
+        ingredients__id__in=pantry_ingredient_ids
+    ).distinct()
+
+    context = {
+        'pantry_ingredients': pantry_ingredients,
+        'recipes': recipes,
+    }
+    return render(request, 'app/user_dashboard.html', context)

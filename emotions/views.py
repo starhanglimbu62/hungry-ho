@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from .models import EmotionLog
 from .serializers import EmotionLogSerializer
+from .services import detect_emotion
 
 class AnalyzeView(APIView):
     permission_classes = []
@@ -11,9 +12,14 @@ class AnalyzeView(APIView):
     def post(self, request):
         try:
             image_base64 = request.data.get('image_base64')
-            emotion = request.data.get('emotion', 'happy')
-            confidence = request.data.get('confidence', 75)
-            
+            if not image_base64:
+                return Response({"error": "Image data is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Detect emotion using external service
+            emotion_data = detect_emotion(image_base64)
+            emotion = emotion_data.get('emotion', 'neutral')
+            confidence = emotion_data.get('confidence', 50)
+
             if request.user.is_authenticated:
                 log = EmotionLog.objects.create(
                     user=request.user,

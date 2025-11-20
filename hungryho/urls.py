@@ -6,6 +6,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
+from .views import user_dashboard
 
 urlpatterns = [
     # Home
@@ -44,6 +45,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # Health check for mobile apps and uptime probes
     path('api/ping/', views.api_ping, name='api_ping'),
+    path('dashboard/', user_dashboard, name='user_dashboard'),
 ]
 
 if settings.DEBUG:

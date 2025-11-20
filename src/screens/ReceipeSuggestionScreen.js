@@ -3,17 +3,20 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import api from '../services/api';
 
-const RecipeSuggestionScreen = ({ route }) => {
+const RecipeSuggestionScreen = ({ route, navigation }) => {
   const { emotion } = route.params;
   const [suggestions, setSuggestions] = useState([]);
+  const [serverMessage, setServerMessage] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchSuggestions = async () => {
       try {
-        const response = await api.get('/api/recipes/suggestions/', { params: { emotion } });
-        // response.data.data is now an array of { recipe, matching_ingredients, missing_ingredients, match_ratio }
+        const response = await api.get('/api/recipes/suggestions/', {
+          params: { emotion, pantryOnly: true }, // Added pantryOnly to ensure only pantry-based suggestions
+        });
         setSuggestions(response.data.data || []);
+        setServerMessage(response.data.message || null);
       } catch (err) {
         Alert.alert('Error', err.message);
       } finally {
@@ -40,8 +43,18 @@ const RecipeSuggestionScreen = ({ route }) => {
     <View style={styles.container}>
       <Text style={styles.title}>Recipes for {emotion}</Text>
       {loading ? <ActivityIndicator /> : (
-        <ScrollView>
-          {suggestions.map((sug) => {
+        <>
+          {suggestions.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyTitle}>No recipes right now</Text>
+              <Text style={styles.emptySubtitle}>{serverMessage || 'We could not find any recipes made entirely from your pantry for this emotion.'}</Text>
+              <TouchableOpacity style={styles.openPantryButton} onPress={() => navigation?.navigate?.('Pantry') }>
+                <Text style={styles.openPantryButtonText}>Open Pantry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <ScrollView>
+              {suggestions.map((sug) => {
             const recipe = sug.recipe || sug;
             return (
               <View key={recipe.id} style={styles.card}>
@@ -78,8 +91,10 @@ const RecipeSuggestionScreen = ({ route }) => {
                 </View>
               </View>
             )
-          })}
-        </ScrollView>
+              })}
+            </ScrollView>
+          )}
+        </>
       )}
     </View>
   );
@@ -106,6 +121,12 @@ const styles = StyleSheet.create({
   primaryButtonText: { color: '#fff', fontWeight: '700' },
   secondaryButton: { borderWidth: 1, borderColor: '#DDD', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 8 },
   secondaryButtonText: { color: '#333' }
+  ,
+  emptyContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 60 },
+  emptyTitle: { fontSize: 18, fontWeight: '700', marginBottom: 8 },
+  emptySubtitle: { color: '#666', textAlign: 'center', paddingHorizontal: 32, marginBottom: 16 },
+  openPantryButton: { backgroundColor: '#FF7A59', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 10 },
+  openPantryButtonText: { color: '#fff', fontWeight: '700' }
 });
 
 export default RecipeSuggestionScreen;

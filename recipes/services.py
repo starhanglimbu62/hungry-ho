@@ -11,20 +11,58 @@ EMOTION_TO_CATEGORY = {
 }
 
 class RecipeSuggestionService:
-    def get_suggestions(self, user, emotion):
+    def get_pantry_ingredients(self, user):
+        """Fetch all ingredients available in the user's pantry."""
+        return list(UserPantry.objects.filter(user=user).values_list('ingredient__name', flat=True))
+
+    def get_suggestions(self, user, emotion, cuisine=None):
+        """Suggest recipes based on user's pantry and detected emotion."""
         try:
-            profile = UserProfile.objects.get(user=user)
             pantry_items = list(UserPantry.objects.filter(user=user).values_list('ingredient__id', flat=True))
+            if not pantry_items:
+                return []  # No suggestions if pantry is empty
+
             recipes = Recipe.objects.filter(mood_category=EMOTION_TO_CATEGORY.get(emotion, "balanced"))
-            if profile.health_goals and "weight_loss" in profile.health_goals:
-                recipes = recipes.filter(calories__lt=500)
+            
+            # Filter recipes by cuisine if specified
+            if cuisine:
+                recipes = recipes.filter(cuisine=cuisine)
+                
             suggestions = []
             for recipe in recipes:
                 required_ingredients = list(RecipeIngredient.objects.filter(recipe=recipe).values_list('ingredient__id', flat=True))
-                # Only suggest recipes where every required ingredient is available in the user's pantry
-                if required_ingredients:
-                    if set(required_ingredients).issubset(set(pantry_items)):
-                        suggestions.append(recipe)
+                if set(required_ingredients).issubset(set(pantry_items)):
+                    suggestions.append({
+                        "recipe": recipe,
+                        "required_ingredients": required_ingredients,
+                        "pantry_ingredients": pantry_items
+                    })
+            return suggestions[:5]
+        except Exception as e:
+            raise APIException(str(e))
+
+    def suggest_recipes_by_emotion_and_pantry(self, user, emotion, cuisine=None):
+        """Suggest recipes based on pantry ingredients and user emotion."""
+        try:
+            pantry_items = list(UserPantry.objects.filter(user=user).values_list('ingredient__id', flat=True))
+            if not pantry_items:
+                return []  # No suggestions if pantry is empty
+
+            recipes = Recipe.objects.filter(mood_category=EMOTION_TO_CATEGORY.get(emotion, "balanced"))
+            
+            # Filter recipes by cuisine if specified
+            if cuisine:
+                recipes = recipes.filter(cuisine=cuisine)
+                
+            suggestions = []
+            for recipe in recipes:
+                required_ingredients = list(RecipeIngredient.objects.filter(recipe=recipe).values_list('ingredient__id', flat=True))
+                if set(required_ingredients).issubset(set(pantry_items)):
+                    suggestions.append({
+                        "recipe": recipe,
+                        "required_ingredients": required_ingredients,
+                        "pantry_ingredients": pantry_items
+                    })
             return suggestions[:5]
         except Exception as e:
             raise APIException(str(e))

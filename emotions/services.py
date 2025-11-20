@@ -34,3 +34,8 @@ class OpenCVEmotionService:
             return {"emotion": emotion.lower(), "confidence": int(confidence)}
         except Exception as e:
             raise APIException(str(e))
+
+def detect_emotion(image_base64):
+    """Detect emotion from a base64-encoded image."""
+    service = OpenCVEmotionService()
+    return service.process_base64_image(image_base64)

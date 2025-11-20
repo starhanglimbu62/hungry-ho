@@ -19,6 +19,16 @@
                 {% endfor %}
             </select>
         </div>
+
+        <div class="form-group">
+            <label for="meal_time">Meal Time *</label>
+            <input type="datetime-local" id="meal_time" name="meal_time" required>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Add any notes about this meal"></textarea>
+        </div>
         
         <button type="submit" class="btn" style="width: 100%;">Track Meal</button>
         <a href="{% url 'nutrition' %}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem; text-align: center;">Cancel</a>

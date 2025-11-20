@@ -13,6 +13,7 @@ class SuggestionsView(APIView):
     def get(self, request):
         try:
             emotion = request.query_params.get('emotion', '')
+            pantry_only = request.query_params.get('pantryOnly', 'false').lower() == 'true'
             # If user is authenticated, return pantry-only suggestions (no fallback)
             if request.user and request.user.is_authenticated:
                 # Check user's pantry first
@@ -26,7 +27,13 @@ class SuggestionsView(APIView):
                     }, status=status.HTTP_200_OK)
 
                 service = RecipeSuggestionService()
-                suggestions = service.get_suggestions(request.user, emotion)
+
+                if pantry_only:
+                    # Filter recipes strictly by pantry ingredients
+                    suggestions = service.get_suggestions(request.user, emotion)
+                    suggestions = [s for s in suggestions if set(s.required_ingredients).issubset(pantry_ids)]
+                else:
+                    suggestions = service.get_suggestions(request.user, emotion)
 
                 # Build enriched response with matching / missing ingredients
                 enriched = []

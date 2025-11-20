@@ -9,7 +9,8 @@ SECRET_KEY = 'django-insecure-^z0x_#n213gz1yy@g76q*b=j*ua-xmm&rng2f0do2u9kck+de0
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['*', 'localhost', '127.0.0.1', 'testserver']
+# Add your local network IP address for Android development
+ALLOWED_HOSTS = ['*', 'localhost', '127.0.0.1', 'testserver', '192.168.1.100']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
