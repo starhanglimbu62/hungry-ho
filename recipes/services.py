@@ -31,12 +31,15 @@ class RecipeSuggestionService:
             suggestions = []
             for recipe in recipes:
                 required_ingredients = list(RecipeIngredient.objects.filter(recipe=recipe).values_list('ingredient__id', flat=True))
+                print(f"DEBUG: Recipe: {recipe.name}, Required Ingredients: {required_ingredients}, Pantry Ingredients: {pantry_items}")
                 if set(required_ingredients).issubset(set(pantry_items)):
                     suggestions.append({
                         "recipe": recipe,
                         "required_ingredients": required_ingredients,
                         "pantry_ingredients": pantry_items
                     })
+                else:
+                    print(f"Skipping recipe {recipe.name} due to missing ingredients")
             return suggestions[:5]
         except Exception as e:
             raise APIException(str(e))
@@ -57,12 +60,15 @@ class RecipeSuggestionService:
             suggestions = []
             for recipe in recipes:
                 required_ingredients = list(RecipeIngredient.objects.filter(recipe=recipe).values_list('ingredient__id', flat=True))
+                print(f"DEBUG: Recipe: {recipe.name}, Required Ingredients: {required_ingredients}, Pantry Ingredients: {pantry_items}")
                 if set(required_ingredients).issubset(set(pantry_items)):
                     suggestions.append({
                         "recipe": recipe,
                         "required_ingredients": required_ingredients,
                         "pantry_ingredients": pantry_items
                     })
+                else:
+                    print(f"Skipping recipe {recipe.name} due to missing ingredients")
             return suggestions[:5]
         except Exception as e:
             raise APIException(str(e))

@@ -30,8 +30,7 @@ class SuggestionsView(APIView):
 
                 if pantry_only:
                     # Filter recipes strictly by pantry ingredients
-                    suggestions = service.get_suggestions(request.user, emotion)
-                    suggestions = [s for s in suggestions if set(s.required_ingredients).issubset(pantry_ids)]
+                    suggestions = service.suggest_recipes_by_emotion_and_pantry(request.user, emotion)
                 else:
                     suggestions = service.get_suggestions(request.user, emotion)
 
