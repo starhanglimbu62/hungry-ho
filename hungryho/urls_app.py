@@ -5,6 +5,17 @@ from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
+from rest_framework.routers import DefaultRouter
+
+# Register API routers
+from recipes.api import RecipeViewSet, IngredientViewSet
+from pantry.api import PantryIngredientViewSet, UserPantryViewSet
+
+router = DefaultRouter()
+router.register(r'recipes', RecipeViewSet, basename='recipe')
+router.register(r'ingredients', IngredientViewSet, basename='ingredient')
+router.register(r'pantry-ingredients', PantryIngredientViewSet, basename='pantry-ingredient')
+router.register(r'pantry', UserPantryViewSet, basename='user-pantry')
 
 urlpatterns = [
     # Home
@@ -23,6 +34,7 @@ urlpatterns = [
     path('emotions/capture/', views.emotion_capture, name='emotion_capture'),
     # API endpoints
     path('api/emotions/analyze/', __import__('emotions.api', fromlist=['']).api.analyze_emotion, name='api_emotions_analyze'),
+    path('api/v1/', include((router.urls, 'api'))),
     
     # Recipes
     path('recipes/', views.recipes, name='recipes'),
