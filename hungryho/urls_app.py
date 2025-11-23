@@ -21,6 +21,8 @@ urlpatterns = [
     path('emotions/add/', views.add_emotion, name='add_emotion'),
     path('emotions/history/', views.emotion_history, name='emotion_history'),
     path('emotions/capture/', views.emotion_capture, name='emotion_capture'),
+    # API endpoints
+    path('api/emotions/analyze/', __import__('emotions.api', fromlist=['']).api.analyze_emotion, name='api_emotions_analyze'),
     
     # Recipes
     path('recipes/', views.recipes, name='recipes'),
