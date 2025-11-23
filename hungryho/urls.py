@@ -7,6 +7,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from . import views
 from .views import user_dashboard
+from emotions.api import analyze_emotion
 
 urlpatterns = [
     # Home
@@ -45,6 +46,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # Health check for mobile apps and uptime probes
     path('api/ping/', views.api_ping, name='api_ping'),
+    # Emotion analyze API (web)
+    path('api/emotions/analyze/', analyze_emotion, name='api_emotions_analyze'),
     path('dashboard/', user_dashboard, name='user_dashboard'),
 ]
 

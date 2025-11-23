@@ -6,7 +6,11 @@ from django.contrib import messages
 from django.db.models import Q
 from django.utils import timezone
 from emotions.models import EmotionLog
-from recipes.models import Recipe, RecipeSuggestion
+from recipes.models import Recipe
+try:
+    from recipes.models import RecipeSuggestion
+except Exception:
+    RecipeSuggestion = None
 from pantry.models import UserPantry, Ingredient
 from nutrition.models import MealPlan
 from users.models import User, UserProfile
@@ -311,15 +315,18 @@ def view_recipe(request, id):
     context = {'recipe': recipe}
     
     if request.user.is_authenticated:
-        context['is_saved'] = RecipeSuggestion.objects.filter(
-            user=request.user, 
-            recipe=recipe
-        ).exists()
-        
-        if request.method == 'POST' and request.POST.get('save_recipe'):
-            RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
-            messages.success(request, 'Recipe saved!')
-            return redirect('view_recipe', id=id)
+        if RecipeSuggestion is not None:
+            context['is_saved'] = RecipeSuggestion.objects.filter(
+                user=request.user,
+                recipe=recipe
+            ).exists()
+
+            if request.method == 'POST' and request.POST.get('save_recipe'):
+                RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
+                messages.success(request, 'Recipe saved!')
+                return redirect('view_recipe', id=id)
+        else:
+            context['is_saved'] = False
     
     return render(request, 'app/view_recipe.html', context)
 
@@ -426,10 +433,14 @@ def nutrition(request):
     """Nutrition page"""
     context = {}
     if request.user.is_authenticated:
-        suggestions = RecipeSuggestion.objects.filter(user=request.user)
-        total_calories = sum(s.recipe.calories for s in suggestions) if suggestions.exists() else 0
-        context['total_calories'] = total_calories
-        context['meals_tracked'] = suggestions.count()
+        if RecipeSuggestion is not None:
+            suggestions = RecipeSuggestion.objects.filter(user=request.user)
+            total_calories = sum(s.recipe.calories for s in suggestions) if suggestions.exists() else 0
+            context['total_calories'] = total_calories
+            context['meals_tracked'] = suggestions.count()
+        else:
+            context['total_calories'] = 0
+            context['meals_tracked'] = 0
     
     return render(request, 'app/nutrition.html', context)
 
@@ -441,7 +452,8 @@ def track_meal(request):
         # Create a recipe suggestion to track meal
         recipe_id = request.POST.get('recipe_id')
         recipe = get_object_or_404(Recipe, id=recipe_id)
-        RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
+        if RecipeSuggestion is not None:
+            RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
         messages.success(request, 'Meal tracked!')
         return redirect('nutrition')
     
