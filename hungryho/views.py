@@ -468,6 +468,15 @@ def meal_plans(request):
     return render(request, 'app/meal_plans.html', context)
 
 
+def meal_planner(request):
+    """Web-based meal planner UI inspired by EatThisMuch features.
+
+    The frontend uses `/api/v1/meal-plans/generate/` to generate plans
+    and `/api/v1/meal-plans/export-shopping-csv/` to download shopping lists.
+    """
+    return render(request, 'app/meal_planner.html', {})
+
+
 @login_required
 def user_dashboard(request):
     """Display user's pantry ingredients and recipes made using them."""

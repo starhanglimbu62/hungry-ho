@@ -10,6 +10,8 @@ from rest_framework.routers import DefaultRouter
 # Register API routers
 from recipes.api import RecipeViewSet, IngredientViewSet
 from pantry.api import PantryIngredientViewSet, UserPantryViewSet
+from nutrition.api import generate_meal_plan, export_shopping_csv
+from emotions.api import analyze_emotion
 
 router = DefaultRouter()
 router.register(r'recipes', RecipeViewSet, basename='recipe')
@@ -33,8 +35,10 @@ urlpatterns = [
     path('emotions/history/', views.emotion_history, name='emotion_history'),
     path('emotions/capture/', views.emotion_capture, name='emotion_capture'),
     # API endpoints
-    path('api/emotions/analyze/', __import__('emotions.api', fromlist=['']).api.analyze_emotion, name='api_emotions_analyze'),
+    path('api/emotions/analyze/', analyze_emotion, name='api_emotions_analyze'),
     path('api/v1/', include((router.urls, 'api'))),
+    path('api/v1/meal-plans/generate/', generate_meal_plan, name='generate_meal_plan'),
+    path('api/v1/meal-plans/export-shopping-csv/', export_shopping_csv, name='export_shopping_csv'),
     
     # Recipes
     path('recipes/', views.recipes, name='recipes'),
@@ -47,6 +51,8 @@ urlpatterns = [
     path('pantry/add/', views.add_pantry_item, name='add_pantry_item'),
     path('pantry/remove/<int:id>/', views.remove_pantry_item, name='remove_pantry_item'),
     path('shopping/', views.shopping_list, name='shopping_list'),
+    # Meal Planner (web UI)
+    path('meal-planner/', views.meal_planner, name='meal_planner'),
     
     # Nutrition
     path('nutrition/', views.nutrition, name='nutrition'),

@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Meal Planner</title>
+  <link rel="stylesheet" href="{% static 'css/meal_planner.css' %}">
+</head>
+<body>
+  <div class="container">
+    <h1>Meal Planner</h1>
+    <p class="lead">Generate meal plans and shopping lists quickly (inspired by EatThisMuch).</p>
+
+    <div class="controls">
+      <label>Days: <input id="days" type="number" value="3" min="1" max="14"></label>
+      <label>Meals per day: <input id="meals_per_day" type="number" value="3" min="1" max="6"></label>
+      <label>Calories per day: <input id="calories" type="number" value="2000" min="500" max="6000"></label>
+      <label>Dietary preferences: <input id="preferences" type="text" placeholder="vegetarian, gluten-free"></label>
+      <button id="generate">Generate Plan</button>
+      <button id="export_csv" disabled>Download Shopping CSV</button>
+    </div>
+
+    <div id="result">
+      <!-- Generated plan will appear here -->
+    </div>
+  </div>
+
+  <script src="{% static 'js/meal_planner.js' %}"></script>
+</body>
+</html>
