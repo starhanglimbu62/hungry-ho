@@ -20,6 +20,7 @@ urlpatterns = [
     path('emotions/', views.emotions, name='emotions'),
     path('emotions/add/', views.add_emotion, name='add_emotion'),
     path('emotions/history/', views.emotion_history, name='emotion_history'),
+    path('emotions/capture/', views.emotion_capture, name='emotion_capture'),
     
     # Recipes
     path('recipes/', views.recipes, name='recipes'),

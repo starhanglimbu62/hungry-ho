@@ -278,6 +278,12 @@ def emotion_history(request):
     return render(request, 'app/emotion_history.html', context)
 
 
+@login_required(login_url='login')
+def emotion_capture(request):
+    """Web-based emotion capture page (uses browser webcam)."""
+    return render(request, 'app/emotion_capture.html', {})
+
+
 # ==================== RECIPES ====================
 def recipes(request):
     """Recipes page"""
