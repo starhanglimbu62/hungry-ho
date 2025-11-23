@@ -1,0 +1,56 @@
+from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
+
+class DailyLog(models.Model):
+    user = models.ForeignKey('users.User', on_delete=models.CASCADE, related_name='daily_logs')
+    date = models.DateField()
+    morning_weight_kg = models.DecimalField(max_digits=5, decimal_places=2, null=True)
+    total_calories_consumed = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    total_protein_consumed = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    total_carbs_consumed = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    total_fat_consumed = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    exercise_minutes = models.IntegerField(default=0)
+    steps_count = models.IntegerField(null=True)
+    calories_burned = models.IntegerField(default=0)
+    water_intake_ml = models.IntegerField(default=0)
+    sleep_hours = models.DecimalField(max_digits=4, decimal_places=1, null=True)
+    mood = models.CharField(max_length=50, blank=True)
+    energy_level = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], null=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+class FoodLog(models.Model):
+    user = models.ForeignKey('users.User', on_delete=models.CASCADE, related_name='food_logs')
+    daily_log = models.ForeignKey(DailyLog, on_delete=models.CASCADE, related_name='food_entries', null=True)
+    logged_at = models.DateTimeField()
+    meal_type = models.CharField(max_length=50)
+    recipe = models.ForeignKey('recipes.Recipe', on_delete=models.SET_NULL, null=True, blank=True)
+    restaurant_meal = models.ForeignKey('restaurants.RestaurantMeal', on_delete=models.SET_NULL, null=True, blank=True)
+    servings = models.DecimalField(max_digits=5, decimal_places=2, default=1.0)
+    calories = models.DecimalField(max_digits=8, decimal_places=2)
+    protein_g = models.DecimalField(max_digits=8, decimal_places=2)
+    carbs_g = models.DecimalField(max_digits=8, decimal_places=2)
+    fat_g = models.DecimalField(max_digits=8, decimal_places=2)
+    is_manual_entry = models.BooleanField(default=False)
+    food_name = models.CharField(max_length=200, blank=True)
+    notes = models.TextField(blank=True)
+
+class ProgressPhoto(models.Model):
+    user = models.ForeignKey('users.User', on_delete=models.CASCADE, related_name='progress_photos')
+    taken_at = models.DateTimeField()
+    photo = models.ImageField(upload_to='progress_photos/%Y/%m/')
+    photo_type = models.CharField(max_length=50)
+    weight_kg = models.DecimalField(max_digits=5, decimal_places=2, null=True)
+    notes = models.TextField(blank=True)
+
+class Measurement(models.Model):
+    user = models.ForeignKey('users.User', on_delete=models.CASCADE, related_name='measurements')
+    measured_at = models.DateTimeField()
+    chest_cm = models.DecimalField(max_digits=5, decimal_places=1, null=True)
+    waist_cm = models.DecimalField(max_digits=5, decimal_places=1, null=True)
+    hips_cm = models.DecimalField(max_digits=5, decimal_places=1, null=True)
+    thigh_cm = models.DecimalField(max_digits=5, decimal_places=1, null=True)
+    bicep_cm = models.DecimalField(max_digits=5, decimal_places=1, null=True)
+    body_fat_percentage = models.DecimalField(max_digits=4, decimal_places=1, null=True)
+    notes = models.TextField(blank=True)
