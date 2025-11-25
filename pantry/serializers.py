@@ -1,23 +1,32 @@
 from rest_framework import serializers
-from .models import Ingredient, UserPantry
+from .models import Ingredient, PantryItem, GroceryList, GroceryListItem
 
 
-class PantryIngredientSerializer(serializers.ModelSerializer):
+class IngredientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ingredient
         fields = '__all__'
 
 
-class UserPantrySerializer(serializers.ModelSerializer):
-    ingredient = PantryIngredientSerializer(read_only=True)
+class PantryItemSerializer(serializers.ModelSerializer):
+    ingredient = IngredientSerializer(read_only=True)
 
     class Meta:
-        model = UserPantry
-        fields = ['id', 'ingredient', 'quantity', 'expiry']
-from rest_framework import serializers
-from .models import UserPantry
+        model = PantryItem
+        fields = '__all__'
 
-class UserPantrySerializer(serializers.ModelSerializer):
+
+class GroceryListItemSerializer(serializers.ModelSerializer):
+    ingredient = IngredientSerializer(read_only=True)
+
     class Meta:
-        model = UserPantry
+        model = GroceryListItem
+        fields = '__all__'
+
+
+class GroceryListSerializer(serializers.ModelSerializer):
+    items = GroceryListItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = GroceryList
         fields = '__all__'

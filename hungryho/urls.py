@@ -2,12 +2,34 @@
 URL configuration for hungryho project - Standalone Web App Mode
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
 from .views import user_dashboard
 from emotions.api import analyze_emotion
+
+from rest_framework import routers
+from pantry.api import IngredientViewSet, PantryItemViewSet, GroceryListViewSet, GroceryListItemViewSet
+from recipes.api import RecipeViewSet
+from nutrition.api import MealPlanViewSet, MealPlanDayViewSet, MealViewSet
+from nutrition_tracker.api import DailyLogViewSet, FoodLogViewSet, ProgressPhotoViewSet, MeasurementViewSet
+from users.api import UserProfileViewSet
+
+router = routers.DefaultRouter()
+router.register(r'users', UserProfileViewSet, basename='user-profile')
+router.register(r'ingredients', IngredientViewSet, basename='ingredient')
+router.register(r'pantry-items', PantryItemViewSet, basename='pantryitem')
+router.register(r'grocery-lists', GroceryListViewSet, basename='grocerylist')
+router.register(r'grocery-items', GroceryListItemViewSet, basename='groceryitem')
+router.register(r'recipes', RecipeViewSet, basename='recipe')
+router.register(r'mealplans', MealPlanViewSet, basename='mealplan')
+router.register(r'mealplan-days', MealPlanDayViewSet, basename='mealplanday')
+router.register(r'meals', MealViewSet, basename='meal')
+router.register(r'daily-logs', DailyLogViewSet, basename='dailylog')
+router.register(r'food-logs', FoodLogViewSet, basename='foodlog')
+router.register(r'progress-photos', ProgressPhotoViewSet, basename='progressphoto')
+router.register(r'measurements', MeasurementViewSet, basename='measurement')
 
 urlpatterns = [
     # Home
@@ -49,6 +71,8 @@ urlpatterns = [
     # Emotion analyze API (web)
     path('api/emotions/analyze/', analyze_emotion, name='api_emotions_analyze'),
     path('dashboard/', user_dashboard, name='user_dashboard'),
+    # API router
+    path('api/', include(router.urls)),
 ]
 
 if settings.DEBUG:

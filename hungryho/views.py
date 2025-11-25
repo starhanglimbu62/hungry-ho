@@ -11,7 +11,7 @@ try:
     from recipes.models import RecipeSuggestion
 except Exception:
     RecipeSuggestion = None
-from pantry.models import UserPantry, Ingredient
+from pantry.models import PantryItem, Ingredient
 from nutrition.models import MealPlan
 from users.models import User, UserProfile
 from users.serializers import UserSerializer
@@ -111,10 +111,10 @@ def index(request):
     
     if request.user.is_authenticated:
         context['emotions_count'] = EmotionLog.objects.filter(user=request.user).count()
-        context['pantry_items'] = UserPantry.objects.filter(user=request.user).count()
+        context['pantry_items'] = PantryItem.objects.filter(user=request.user).count()
         context['meal_plans'] = MealPlan.objects.filter(user=request.user).count()
         context['recent_emotions'] = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')[:5]
-        context['pantry_ingredients'] = list(UserPantry.objects.filter(user=request.user).values_list('ingredient__name', flat=True))
+        context['pantry_ingredients'] = list(PantryItem.objects.filter(user=request.user).values_list('ingredient__name', flat=True))
     else:
         context['emotions_count'] = EmotionLog.objects.count()
         context['recipes_count'] = Recipe.objects.count()
@@ -369,9 +369,9 @@ def recipe_suggestions(request):
 def pantry(request):
     """Pantry inventory"""
     if request.user.is_authenticated:
-        items = UserPantry.objects.filter(user=request.user)
+        items = PantryItem.objects.filter(user=request.user)
     else:
-        items = UserPantry.objects.all()[:10]
+        items = PantryItem.objects.all()[:10]
     
     context = {'items': items}
     return render(request, 'app/pantry.html', context)
@@ -390,7 +390,7 @@ def add_pantry_item(request):
             defaults={'nutrition_data': {}}
         )
         
-        UserPantry.objects.create(
+        PantryItem.objects.create(
             user=request.user,
             ingredient=ingredient,
             quantity=quantity,
@@ -405,7 +405,7 @@ def add_pantry_item(request):
 @login_required(login_url='login')
 def remove_pantry_item(request, id):
     """Remove item from pantry"""
-    item = get_object_or_404(UserPantry, id=id, user=request.user)
+    item = get_object_or_404(PantryItem, id=id, user=request.user)
     ingredient_name = item.ingredient.name
     item.delete()
     messages.success(request, f'Removed {ingredient_name} from pantry!')
@@ -415,9 +415,9 @@ def remove_pantry_item(request, id):
 def shopping_list(request):
     """Shopping list"""
     if request.user.is_authenticated:
-        low_stock = UserPantry.objects.filter(user=request.user, quantity__lt=1)
+        low_stock = PantryItem.objects.filter(user=request.user, quantity__lt=1)
     else:
-        low_stock = UserPantry.objects.filter(quantity__lt=1)
+        low_stock = PantryItem.objects.filter(quantity__lt=1)
     
     context = {'shopping_list': low_stock}
     return render(request, 'app/shopping_list.html', context)
@@ -492,7 +492,7 @@ def meal_planner(request):
 @login_required
 def user_dashboard(request):
     """Display user's pantry ingredients and recipes made using them."""
-    pantry_items = UserPantry.objects.filter(user=request.user).select_related('ingredient')
+    pantry_items = PantryItem.objects.filter(user=request.user).select_related('ingredient')
     pantry_ingredients = [item.ingredient for item in pantry_items]
 
     # Fetch recipes that can be made using pantry ingredients

@@ -1,13 +1,16 @@
-from rest_framework import viewsets, filters, status
+from rest_framework import viewsets, filters, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Recipe, Ingredient
+
+from .models import Recipe
+from pantry.models import Ingredient
 from .serializers import RecipeListSerializer, RecipeDetailSerializer, IngredientSerializer
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
     queryset = Recipe.objects.all().order_by('-popularity_score')
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['meal_type', 'cuisine_region', 'difficulty_level', 'recipe_type']
     search_fields = ['name_english', 'name_nepali', 'description', 'cooking_instructions']
@@ -20,7 +23,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def discover(self, request):
-        # Simple discovery endpoint (placeholder for richer algorithm)
         qs = self.filter_queryset(self.get_queryset())
         serializer = RecipeListSerializer(qs[:20], many=True)
         return Response(serializer.data)
