@@ -47,7 +47,7 @@ class Recipe(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     is_verified = models.BooleanField(default=False)
     popularity_score = models.IntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(default=models.functions.Now)
     updated_at = models.DateTimeField(auto_now=True)
 
     def save(self, *args, **kwargs):
@@ -58,7 +58,7 @@ class Recipe(models.Model):
 
 
 class Ingredient(models.Model):
-    name_english = models.CharField(max_length=200)
+    name_english = models.CharField(max_length=200, blank=True)
     name_nepali = models.CharField(max_length=200, blank=True)
     slug = models.SlugField(unique=True)
 
