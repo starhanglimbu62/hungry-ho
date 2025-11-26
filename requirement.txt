@@ -5,12 +5,14 @@ django-cors-headers==4.9.0
 opencv-python==4.12.0.88
 openai==2.7.2
 numpy==2.2.0
+onnxruntime==1.15.1
 redis==7.0.1
 celery==5.5.3
 djangorestframework-simplejwt==5.5.1
 requests==2.31.0
-Pillow==10.1.0
-psycopg2-binary==2.9.9
+Pillow==12.0.0
+# psycopg2-binary removed for development environment here (uses default SQLite)
+# If you use PostgreSQL in production, restore psycopg2-binary and ensure libpq-dev is available.
 drf-spectacular==0.26.5
 python-decouple==3.8
 django-redis==5.4.0

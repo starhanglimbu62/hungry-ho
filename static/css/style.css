@@ -1,12 +1,8 @@
-:root {
-    --primary-color: #FF6B6B;
-    --secondary-color: #4ECDC4;
-    --accent-color: #FFE66D;
-    --dark-color: #2C3E50;
-    --light-color: #ECF0F1;
-    --success-color: #51CF66;
-    --warning-color: #FFA94D;
-}
+/* Legacy styles retired — project uses Tailwind-based templates and styling.
+   This placeholder avoids 404 errors in older deployments that still reference style.css. */
+
+html, body { height: 100%; }
+body { font-family: system-ui, -apple-system, Roboto, 'Segoe UI', Arial; background: transparent; }
 
 * {
     margin: 0;

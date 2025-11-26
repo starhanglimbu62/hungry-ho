@@ -217,16 +217,16 @@ Hungry Ho/
 │   └── urls.py                   # URL patterns
 │
 ├── templates/
-│   ├── index.html                # Main dashboard
-│   └── dashboard.html            # Alternative dashboard
+│   ├── app/                      # Canonical Tailwind-based templates (home, recipes, etc.)
+│   └── index.html                # ⚠️ Legacy — now redirects to `/` (retired)
 │
 ├── static/
 │   ├── css/
-│   │   ├── main.css             # Main styles
-│   │   └── style.css            # Alternative styles
+│   │   ├── (retired) main.css   # legacy placeholder — styling moved to Tailwind in templates/app/
+│   │   └── (retired) style.css  # legacy placeholder
 │   └── js/
-│       ├── main.js              # Main JavaScript
-│       └── dashboard.js         # Alternative JS
+│       ├── (retired) main.js    # legacy placeholder
+│       └── (retired) dashboard.js # legacy placeholder
 │
 ├── manage.py                      # Django CLI
 ├── db.sqlite3                     # SQLite database

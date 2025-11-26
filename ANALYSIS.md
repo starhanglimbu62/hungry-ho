@@ -20,7 +20,7 @@ These are registered in `hungryho/settings.py` (`INSTALLED_APPS`).
 - Main views: `hungryho/views.py`
 - App routes (site): `hungryho/urls_app.py`
 - Templates: `templates/app/` (home, recipes, emotions, etc.)
-- Static JS helper: `static/js/main.js` (contains a small API helper and an `analyzeEmotion` wrapper)
+-- Static JS helper: `static/js/main.js` (legacy placeholder — replaced by Tailwind-based templates and component JS in `templates/app/`)
 - Web emotion capture: `templates/app/emotion_capture.html` (added)
 - Web emotion capture React component (legacy/mobile Web): `src/screens/EmotionCaptureWeb.js`
 

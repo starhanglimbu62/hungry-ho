@@ -158,15 +158,15 @@ Hungry Ho/
 │   ├── views.py             # ✅ Fixed
 │   └── urls.py              # ✅ Fixed
 ├── templates/
-│   ├── index.html           # ✅ New enhanced dashboard
-│   └── dashboard.html       # ✅ Old dashboard
+│   ├── app/                 # ✅ Canonical Tailwind-based templates (home, recipes, etc.)
+│   └── index.html           # ⚠️ Legacy, now redirects to `/' (retired)
 ├── static/
 │   ├── css/
-│   │   ├── main.css         # ✅ New enhanced styles
-│   │   └── style.css        # ✅ Old styles
+│   │   ├── (retired) main.css    # legacy placeholder — styling moved to Tailwind in templates/app/
+│   │   └── (retired) style.css   # legacy placeholder
 │   └── js/
-│       ├── main.js          # ✅ New enhanced JS
-│       └── dashboard.js     # ✅ Old JS
+│       ├── (retired) main.js      # legacy placeholder
+│       └── (retired) dashboard.js # legacy placeholder
 └── test_apis.py             # ✅ Test suite
 ```
 

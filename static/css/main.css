@@ -1,51 +1,9 @@
-:root {
-    --primary: #FF6B6B;
-    --secondary: #4ECDC4;
-    --accent: #FFE66D;
-    --dark: #2C3E50;
-    --light: #ECF0F1;
-    --gray: #95a5a6;
-    --success: #51CF66;
-    --warning: #FFA94D;
-    --danger: #FF6B6B;
-    
-    --sidebar-width: 280px;
-    --header-height: 70px;
-}
+/* Legacy stylesheet — replaced
+   The project now uses Tailwind (`templates/app/base.html`) and the older main.css has been retired.
+   This file is kept minimal to avoid 404s in environments that still try to load it. */
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html, body {
-    height: 100%;
-}
-
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f5f7fa;
-    color: var(--dark);
-    overflow: hidden;
-}
-
-/* App Container */
-.app-container {
-    display: flex;
-    height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-    width: var(--sidebar-width);
-    background: linear-gradient(180deg, var(--dark) 0%, #34495e 100%);
-    color: white;
-    overflow-y: auto;
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-}
+html, body { height: 100%; }
+body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background: transparent; }
 
 .sidebar-header {
     padding: 30px 20px;

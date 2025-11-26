@@ -4,7 +4,7 @@
 
 # Hungry Ho
 
-A recipe discovery and meal planning application with web, mobile, and PWA support.
+A recipe discovery and meal planning application with a web-first design and PWA support.
 
 ## Overview
 
@@ -13,7 +13,6 @@ Hungry Ho is a full-stack application designed to help users discover, save, and
 **Tech Stack:**
 - Backend: Django 5.2 + Django REST Framework
 - Frontend: Tailwind CSS
-- Mobile: Expo / React Native
 - Database: SQLite (development)
 - Recipe Data: TheMealDB (free, no API key required)
 
@@ -23,7 +22,7 @@ Hungry Ho is a full-stack application designed to help users discover, save, and
 - **Detailed Recipe Pages**: View full ingredient lists, instructions, and preparation details on-site
 - **Caching**: Optimized API calls with server-side caching for improved performance
 - **PWA Support**: Install as a standalone app on supported devices with offline-first service worker
-- **Mobile Client**: Native iOS and Android support via Expo
+-- **Web & PWA**: Primary targets — responsive web UI and installable PWA
 - **User Features**: Authentication, dietary preferences, pantry tracking, meal planning, and emotion logging
 
 ## Installation & Setup
@@ -39,6 +38,45 @@ Hungry Ho is a full-stack application designed to help users discover, save, and
 1. **Clone the repository and navigate to the project:**
 
 ```powershell
+
+### Docker-based development (no host OS changes required)
+
+If you cannot or don't want to install OS packages on your host, the project includes a Dockerfile + docker-compose configuration that sets up the development environment with the necessary system libraries.
+
+Quick start (requires Docker / Docker Compose):
+
+```sh
+# build & start services (web + redis + optional frontend)
+docker compose up --build
+
+# the web server will be reachable at http://127.0.0.1:8000/
+```
+
+The `web` container will run migrations automatically (see `docker-compose.yml`). The compose file also exposes Redis for Celery and an optional `frontend` service that runs Vite for development on port 5173.
+
+### Legacy UI retired
+
+This repository previously contained a set of legacy static templates and assets (e.g. `templates/index.html`, `templates/dashboard.html`, `static/css/main.css`, `static/css/style.css`, `static/js/main.js`).
+
+Those legacy pages have been retired in favor of the new Tailwind-based templates under `templates/app/` (the canonical UI). If you still see the old UI on your machine after pulling the latest changes, follow these steps:
+
+1. Restart the Django development server:
+
+```sh
+# in project root
+. .venv/bin/activate
+python manage.py runserver
+```
+
+2. Clear browser cache and refresh (service workers can cache old files). You can open DevTools → Application → Service Workers and unregister any service workers, and clear site data.
+
+3. If running in production with collected static files, re-run:
+
+```sh
+python manage.py collectstatic --noinput
+```
+
+These changes ensure the modern, Tailwind-powered UI is the default app experience.
 git clone https://github.com/LakheLimbu/hungry-ho.git
 cd hungry-ho
 ```
@@ -77,44 +115,44 @@ The web frontend is built into the Django templates and uses Tailwind CSS for st
 **Color Scheme:** Green and Yellow
 **Responsive:** Yes, works on desktop, tablet, and mobile browsers
 
-## Mobile Development (Expo)
+> This project is now focused on the web and PWA experience. Mobile-specific code (Expo/React Native) has been removed from the main repository to simplify maintenance. If you need the archived mobile sources they are available in the `mobile-archive/` directory in the repository root.
+### Google Sign-In (web)
 
-The Expo mobile app is located in the `mobile-app/` directory.
+The project supports Google Sign-In via Google Identity Services. To enable fully on the web:
 
-### Setup
+1. Create an OAuth client for "Web application" in the Google Cloud Console and add your local dev origin (e.g., http://localhost:8000) to the authorized JavaScript origins.
+2. Set the client id in your environment before running Django:
 
-1. **Navigate to the mobile app directory:**
-
-```powershell
-cd mobile-app
-npm install
+```sh
+export GOOGLE_CLIENT_ID="<YOUR_GOOGLE_CLIENT_ID>.apps.googleusercontent.com"
 ```
 
-2. **Configure the backend connection:**
+3. Confirm `hungryho/settings.py` exposes `GOOGLE_CLIENT_ID` (the templates pull this via a context processor) and restart the server.
 
-For development, you need to point the mobile app at your running Django server. The project includes a helper script:
+On the login and register pages the Google button will render next to the primary action and will either sign the user in (if the account exists) or create/register a new account and redirect to onboarding.
 
-```powershell
-npm run set-backend -- http://10.0.2.2:8000
+### Local ML-based Emotion Recognition (optional)
+
+This project includes an optional on-premise emotion recognition pipeline using an ONNX model (FER+).
+
+How it works
+- The backend will attempt to load a local ONNX model (emotion-ferplus-8.onnx) via onnxruntime.
+- If the model is present or can be downloaded automatically, the Django endpoint `/api/emotions/analyze/` will run the model locally and return `{ "emotion": "Happiness", "confidence": 0.92 }`.
+- If the local model is missing or inference fails, the endpoint falls back to OpenAI (if configured) or returns a neutral default.
+
+Enable locally
+1. Install Python dependencies (onnxruntime added to `requirement.txt`):
+
+```sh
+pip install -r requirement.txt
 ```
 
-For Android emulator, use `http://10.0.2.2:8000`. For physical devices on your LAN, use your machine's IP address (e.g., `http://192.168.1.100:8000`).
+2. The first call to the endpoint will attempt to download the ONNX model to `emotions/models/` automatically. You can pre-download it to avoid runtime delays.
 
-3. **Start the Expo development server:**
+3. The service uses OpenCV Haar cascades to detect the face and runs inference on the detected crop.
 
-```powershell
-npx expo start
-```
+Notes: ONNX runtime is CPU-only in this repository; for GPU you may need to install a different onnxruntime wheel appropriate for your platform.
 
-Then select your target platform:
-- Press `a` for Android emulator
-- Press `i` for iOS simulator
-- Press `w` for web preview
-
-### Additional Notes
-
-- For testing on a physical device, ensure it's on the same network as your development machine
-- The helper script creates a `src/config/backend.js` file that overrides the default backend URL during development
 - For network issues, use Expo's tunnel mode: `npx expo start --tunnel`
 
 ## Progressive Web App (PWA)

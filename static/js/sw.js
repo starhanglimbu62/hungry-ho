@@ -2,8 +2,8 @@
 const CACHE_NAME = 'hungryho-cache-v1';
 const URLS_TO_CACHE = [
   '/',
-  '/static/css/style.css',
-  '/static/manifest.json'
+  '/static/manifest.json',
+  '/static/images/logo.png'
 ];
 
 self.addEventListener('install', (event) => {

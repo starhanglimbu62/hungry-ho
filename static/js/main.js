@@ -1,9 +1,7 @@
-// Navigation and Section Management
-document.addEventListener('DOMContentLoaded', function() {
-    initNavigation();
-    initResponseModal();
-    console.log('Dashboard initialized');
-});
+/* Legacy main.js retired — the new UI uses Tailwind + component-driven JS inside templates/app/
+   This file has been left as a small compatibility shim to avoid 404s. */
+
+console.info('legacy main.js stub — old UI retired, see templates/app/ for current UI');
 
 function initNavigation() {
     const navLinks = document.querySelectorAll('.nav-link');
@@ -184,5 +182,4 @@ window.API = API;
 // API.login('username', 'password')
 // etc.
 
-console.log('API module loaded. Use window.API to make requests.');
-console.log('Available methods: register, login, getProfile, getEmotionHistory, analyzeEmotion, getRecipeSuggestions, etc.');
+// no-op

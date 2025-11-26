@@ -27,9 +27,14 @@
                    placeholder="Your password">
         </div>
         
-        <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-3 rounded-lg transition">
-            Sign In
-        </button>
+        <div class="flex flex-col md:flex-row gap-3 items-center">
+            <button id="submit-signin" type="submit" class="flex-1 w-full md:w-auto bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-3 rounded-lg transition text-center">
+                Sign In
+            </button>
+
+            <!-- Google sign-in placeholder - google.accounts.id.renderButton will render into this element -->
+            <div id="google-signin-button" class="w-full md:w-auto" aria-hidden="true"></div>
+        </div>
     </form>
     
     <div class="mt-6 text-center text-gray-600">
@@ -49,46 +54,100 @@
         if (parts.length === 2) return parts.pop().split(';').shift();
     }
 
-    function onGoogleCredential(response) {
+    async function onGoogleCredential(response) {
         const id_token = response.credential;
         const csrftoken = getCookie('csrftoken');
-        fetch('/api/auth/google/', {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrftoken || ''
-            },
-            body: JSON.stringify({ id_token })
-        }).then(r => r.json()).then(data => {
-            if (data && data.user) {
-                // If onboarding not completed, go to onboard page
-                if (!data.user.is_setup_complete) {
-                    window.location = '/onboard/';
-                } else {
-                    window.location = '/';
-                }
-            } else if (data && data.token) {
-                // fallback if API returns token only
-                window.location = '/onboard/';
-            } else {
-                alert('Sign-in failed: ' + JSON.stringify(data));
+        try {
+            const r = await fetch('/api/auth/google/', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken || ''
+                },
+                body: JSON.stringify({ id_token })
+            });
+
+            const data = await r.json();
+            if (!r.ok) {
+                const msg = data && data.error ? data.error : 'Unknown error';
+                alert('Google sign-in failed: ' + msg);
+                return;
             }
-        }).catch(err => alert('Google sign-in error: ' + err));
+
+            // Persist the token for SPA or API usage
+            if (data && data.token) {
+                try { localStorage.setItem('hh_token', data.token); } catch (e) { console.warn('localStorage error', e); }
+            }
+
+            // If user info is returned, navigate appropriately
+            if (data && data.user) {
+                if (data.user.is_setup_complete) {
+                    window.location = '/';
+                } else {
+                    window.location = '/onboard/';
+                }
+                return;
+            }
+
+            // Fallback: if token was returned but no user payload, go to onboarding to finish setup
+            if (data && data.token) {
+                window.location = '/onboard/';
+                return;
+            }
+
+            alert('Google sign-in returned unexpected response: ' + JSON.stringify(data));
+        } catch (err) {
+            console.error('Google sign-in error', err);
+            alert('Google sign-in error: ' + err);
+        }
     }
 
-    window.onload = function() {
+        window.onload = function() {
         if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID') {
             google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
-            google.accounts.id.renderButton(document.body, { theme: 'outline', size: 'large' });
+            // Render the Google button beside the Sign In button
+            const container = document.getElementById('google-signin-button');
+            if (container) {
+                // Render a compact button on wider screens and a full-width button on mobile
+                google.accounts.id.renderButton(container, { theme: 'outline', size: 'large' });
+                // Ensure container gets consistent sizing for mobile
+                container.classList.add('inline-block');
+            } else {
+                google.accounts.id.renderButton(document.body, { theme: 'outline', size: 'large' });
+            }
         } else {
             // Render a basic informational button
+            const container = document.getElementById('google-signin-button');
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.textContent = 'Sign in with Google';
-            btn.className = 'w-full mt-4 bg-blue-600 text-white py-2 rounded';
+            btn.className = 'w-full md:w-auto px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition';
             btn.onclick = () => alert('Set GOOGLE_CLIENT_ID in template context to enable Google Sign-In');
-            document.body.appendChild(btn);
+            if (container) container.appendChild(btn);
+            else document.body.appendChild(btn);
         }
+    }
+</script>
+<script>
+    // Improve client handling of the returned token/user to persist auth client-side
+    function saveAuthToken(token) {
+        try {
+            localStorage.setItem('hh_token', token);
+        } catch (e) {
+            console.warn('Could not persist token to localStorage', e);
+        }
+    }
+
+    // Wrap original onGoogleCredential to store token (if provided) and redirect appropriately
+    const _origOnGoogle = window.onGoogleCredential || null;
+    function onGoogleCredential(response) {
+        // call original if defined
+        try { if (typeof _origOnGoogle === 'function') _origOnGoogle(response); } catch (e) { /* ignore */ }
+
+        // The template-level handler will do the fetch and return token/user payload.
+        // We don't need to duplicate logic here — but we ensure we persist token if response already passed back.
+        // No-op here: the main handler will store token and redirect.
     }
 </script>
 {% endblock %}

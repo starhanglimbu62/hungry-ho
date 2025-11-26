@@ -41,9 +41,13 @@
                    placeholder="Confirm password">
         </div>
         
-        <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-3 rounded-lg transition">
-            Create Account
-        </button>
+        <div class="flex flex-col md:flex-row gap-3 items-center">
+            <button type="submit" class="flex-1 w-full md:w-auto bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-3 rounded-lg transition text-center">
+                Create Account
+            </button>
+
+            <div id="google-register-button" class="w-full md:w-auto" aria-hidden="true"></div>
+        </div>
     </form>
     
     <div class="mt-6 text-center text-gray-600">
@@ -51,4 +55,61 @@
         <a href="{% url 'login' %}" class="text-green-600 hover:text-green-700 font-bold">Sign In</a>
     </div>
 </div>
+<!-- Google Identity for sign-up -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+    const GOOGLE_CLIENT_ID = '{{ GOOGLE_CLIENT_ID|default:"YOUR_GOOGLE_CLIENT_ID" }}';
+
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    async function onGoogleRegister(response) {
+        const id_token = response.credential;
+        const csrftoken = getCookie('csrftoken');
+        try {
+            const r = await fetch('/api/auth/google/', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken || ''
+                },
+                body: JSON.stringify({ id_token })
+            });
+
+            const data = await r.json();
+            if (!r.ok) {
+                alert('Google sign-in failed: ' + (data.error || JSON.stringify(data)));
+                return;
+            }
+
+            if (data && data.token) {
+                try { localStorage.setItem('hh_token', data.token); } catch (e) { console.warn('localStorage error', e); }
+            }
+
+            // New Google-created accounts should finish onboarding
+            window.location = '/onboard/';
+        } catch (err) {
+            alert('Error during Google sign-up: ' + err);
+        }
+    }
+
+    window.onload = function() {
+        if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID') {
+            google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleRegister });
+            const container = document.getElementById('google-register-button');
+            if (container) google.accounts.id.renderButton(container, { theme: 'outline', size: 'large' });
+        } else {
+            const container = document.getElementById('google-register-button');
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'w-full md:w-auto px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition';
+            btn.textContent = 'Sign up with Google';
+            btn.onclick = () => alert('Set GOOGLE_CLIENT_ID in template context to enable Google Sign-Up');
+            if (container) container.appendChild(btn);
+        }
+    }
+</script>
 {% endblock %}

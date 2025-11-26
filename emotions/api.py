@@ -37,6 +37,26 @@ def analyze_emotion(request):
         with open(filepath, 'wb') as f:
             f.write(image_data)
 
+        # Try to use local ONNX model to analyze the image if available.
+        try:
+            from .model import get_default_model
+            model = get_default_model()
+            # Ensure session loaded (tries to download model if missing)
+            if model.load():
+                # run prediction
+                ml = model.predict(image_data)
+                if ml:
+                    result = {
+                        'emotion': ml.get('emotion'),
+                        'confidence': float(ml.get('confidence', 0.0)),
+                        'saved_image': f'/media/emotions/{filename}',
+                        'source': 'local'
+                    }
+                    return JsonResponse(result)
+        except Exception:
+            # model not available or failed — fall back to OpenAI or default
+            pass
+
         # Try to use OpenAI to analyze the image if API key is configured.
         openai_key = getattr(settings, 'OPENAI_API_KEY', None)
         if openai_key:
