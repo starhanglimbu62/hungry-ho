@@ -237,13 +237,18 @@ class RecipeFilter:
         Returns:
             (is_valid: bool, available_count: int, message: str)
         """
+        # If there are no recipes in the DB at all, treat validation as inconclusive
+        total_recipes = Recipe.objects.count()
+        if total_recipes == 0:
+            return True, 0, "No recipes in database to validate against."
+
         available_count = RecipeFilter.get_recipe_count(user)
-        
+
         if available_count == 0:
             diet = getattr(user, 'diet_type', 'selected')
             return False, 0, f"No recipes available for {diet} diet with current preferences."
-        
+
         if available_count < 10:
             return True, available_count, f"Only {available_count} recipes available. Consider widening preferences."
-        
+
         return True, available_count, f"{available_count} recipes available."

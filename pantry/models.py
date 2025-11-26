@@ -49,6 +49,11 @@ class Ingredient(models.Model):
     
     def __str__(self):
         return self.name_english
+
+    @property
+    def name(self):
+        """Compatibility property: prefer English name, fall back to Nepali."""
+        return self.name_english or self.name_nepali or ''
     
     def save(self, *args, **kwargs):
         if not self.slug:

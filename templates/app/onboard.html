@@ -1,0 +1,76 @@
+{% extends "app/base.html" %}
+
+{% block title %}Onboarding - Hungry Ho{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8">
+    <div class="text-center mb-6">
+        <h1 class="text-3xl font-bold text-green-600">Welcome — Let's personalize your plan</h1>
+        <p class="text-gray-600 mt-2">Tell us a bit about yourself to get tailored meal plans.</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-gray-700">Height (cm)</label>
+                <input type="number" name="height_cm" step="0.1" required class="w-full px-3 py-2 border rounded" value="{{ request.user.height_cm|default_if_none:'' }}">
+            </div>
+            <div>
+                <label class="block text-gray-700">Weight (kg)</label>
+                <input type="number" name="current_weight_kg" step="0.1" required class="w-full px-3 py-2 border rounded" value="{{ request.user.current_weight_kg|default_if_none:'' }}">
+            </div>
+            <div>
+                <label class="block text-gray-700">Age</label>
+                <input type="number" name="age" required class="w-full px-3 py-2 border rounded" value="{{ request.user.age|default_if_none:'' }}">
+            </div>
+            <div>
+                <label class="block text-gray-700">Gender</label>
+                <select name="gender" class="w-full px-3 py-2 border rounded">
+                    <option value="male" {% if request.user.gender == 'male' %}selected{% endif %}>Male</option>
+                    <option value="female" {% if request.user.gender == 'female' %}selected{% endif %}>Female</option>
+                    <option value="other" {% if request.user.gender == 'other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700">Activity Level</label>
+                <select name="activity_level" class="w-full px-3 py-2 border rounded">
+                    <option value="sedentary">Sedentary</option>
+                    <option value="light">Light</option>
+                    <option value="moderate" selected>Moderate</option>
+                    <option value="active">Active</option>
+                    <option value="very_active">Very active</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700">Primary Goal</label>
+                <select name="primary_goal" class="w-full px-3 py-2 border rounded">
+                    <option value="lose_weight">Lose weight</option>
+                    <option value="gain_muscle">Gain muscle</option>
+                    <option value="maintain" selected>Maintain</option>
+                    <option value="improve_health">Improve health</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700">Diet Type</label>
+                <select name="diet_type" class="w-full px-3 py-2 border rounded">
+                    <option value="omnivore">Omnivore</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="pescatarian">Pescatarian</option>
+                    <option value="keto">Keto</option>
+                    <option value="gluten_free">Gluten-free</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700">Meals per day</label>
+                <input type="number" name="meal_count_per_day" min="1" max="6" value="3" class="w-full px-3 py-2 border rounded">
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded">Complete Onboarding</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

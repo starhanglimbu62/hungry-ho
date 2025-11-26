@@ -10,6 +10,17 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from nutrition.services.macro_calculator import MacroCalculator
+from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny
+from rest_framework.authtoken.models import Token
+from django.contrib.auth import get_user_model
+from django.shortcuts import get_object_or_404
+from django.contrib.auth import login as django_login
+import json
+import urllib.request
+import urllib.parse
+from django.conf import settings
+from .utils import generate_email_token, verify_email_token, send_confirmation_email
 
 User = get_user_model()
 
@@ -167,7 +178,8 @@ class UserProfileViewSet(viewsets.ViewSet):
         serializer = OnboardingSerializer(data=request.data)
         
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            # Wrap field errors under 'error' key for consistent client handling
+            return Response({'error': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
         
         user = request.user
         
@@ -264,6 +276,149 @@ class UserProfileViewSet(viewsets.ViewSet):
             'available_recipes': available_count,
             'message': message,
         }, status=status.HTTP_200_OK)
+
+
+class EmailConfirmAPIView(APIView):
+    """Confirm user email using signed token.
+
+    GET or POST with `token` parameter will confirm the email and activate
+    the user account.
+    """
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        token = request.GET.get('token')
+        if not token:
+            return Response({'error': 'Missing token'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            payload = verify_email_token(token)
+            user = get_object_or_404(User, id=payload.get('user_id'))
+            user.is_active = True
+            user.email_confirmed = True
+            user.save()
+            return Response({'status': 'confirmed', 'email': user.email}, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({'error': f'Invalid or expired token: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
+
+    def post(self, request):
+        token = request.data.get('token')
+        if not token:
+            return Response({'error': 'Missing token'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            payload = verify_email_token(token)
+            user = get_object_or_404(User, id=payload.get('user_id'))
+            user.is_active = True
+            user.email_confirmed = True
+            user.save()
+            return Response({'status': 'confirmed', 'email': user.email}, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({'error': f'Invalid or expired token: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class GoogleSignInAPIView(APIView):
+    """Exchange a Google ID token from the client for a local auth token.
+
+    Client should POST { "id_token": "..." }. The view will verify the token
+    with Google's tokeninfo endpoint, create or lookup a user by email, and
+    return a DRF token.
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        id_token = request.data.get('id_token')
+        if not id_token:
+            return Response({'error': 'Missing id_token'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Verify token with Google's tokeninfo endpoint
+        try:
+            url = 'https://oauth2.googleapis.com/tokeninfo'
+            params = urllib.parse.urlencode({'id_token': id_token})
+            full = f"{url}?{params}"
+            with urllib.request.urlopen(full, timeout=5) as resp:
+                body = resp.read().decode('utf-8')
+                info = json.loads(body)
+        except Exception as e:
+            return Response({'error': f'Failed to verify Google token: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # tokeninfo returns 'email' and 'email_verified'
+        # Basic checks: email present and verified
+        email = info.get('email')
+        email_verified = info.get('email_verified') in ('true', True)
+        if not email or not email_verified:
+            return Response({'error': 'Google account email not verified'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Validate audience (aud) matches our configured GOOGLE_CLIENT_ID when set
+        aud = info.get('aud')
+        configured_aud = getattr(settings, 'GOOGLE_CLIENT_ID', '')
+        if configured_aud:
+            aud_ok = False
+            if isinstance(aud, (list, tuple)):
+                aud_ok = configured_aud in aud
+            else:
+                aud_ok = (str(aud) == str(configured_aud))
+
+            if not aud_ok:
+                return Response({'error': 'Token audience does not match application client id'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Validate issuer (iss) is a Google issuer
+        iss = info.get('iss')
+        if iss not in (None, 'https://accounts.google.com', 'accounts.google.com'):
+            return Response({'error': 'Invalid token issuer'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Get or create a user
+        username = email.split('@')[0]
+        user, created = User.objects.get_or_create(email=email, defaults={'username': username})
+        if created:
+            # New users from Google are marked active + email_confirmed
+            user.is_active = True
+            user.email_confirmed = True
+            user.set_unusable_password()
+            user.save()
+
+        # Ensure email_confirmed true for existing user
+        if not user.email_confirmed:
+            user.email_confirmed = True
+            user.save()
+
+        # Also create a server-side session so web clients can use session auth
+        try:
+            django_login(request, user)
+        except Exception:
+            # Ignore session failures for token-only clients
+            pass
+
+        # Create or get auth token
+        token_obj, _ = Token.objects.get_or_create(user=user)
+
+        return Response({'token': token_obj.key, 'user': UserProfileSerializer(user).data}, status=status.HTTP_200_OK)
+
+
+class RegisterAPIView(APIView):
+    """API endpoint to register a new user via DRF.
+
+    Creates an inactive user and sends a confirmation email. Returns 201 with
+    instructions to check the user's email.
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = None
+        try:
+            from .serializers import UserSerializer
+            serializer = UserSerializer(data=request.data, context={'request': request})
+            serializer.is_valid(raise_exception=True)
+            user = serializer.save()
+            # serializer.create already tries to send confirmation; ensure we also send here
+            try:
+                send_confirmation_email(request, user)
+            except Exception:
+                pass
+
+            return Response({'message': 'User registered. Please check your email to confirm the account.'}, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            errors = getattr(serializer, 'errors', None)
+            return Response({'error': str(e), 'details': errors}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class RecalculateMacrosHelper:

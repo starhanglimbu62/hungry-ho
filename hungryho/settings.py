@@ -55,6 +55,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'hungryho.context_processors.google_client_id',
             ],
         },
     },
@@ -130,6 +131,9 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Google OAuth client id (optional). Set in environment for production.
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '')
+
 # CORS (Cross Origin Resource Sharing)
 # For development it's convenient to allow all origins so the PWA or other
 # frontends can call the API while you're testing from a different origin.
@@ -139,3 +143,8 @@ CORS_ALLOW_ALL_ORIGINS = True
 # CORS_ALLOWED_ORIGINS = [
 #     'https://your-production-domain.com',
 # ]
+
+# Email settings (development)
+DEFAULT_FROM_EMAIL = 'no-reply@hungryho.local'
+if DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

@@ -15,6 +15,8 @@ from pantry.models import PantryItem, Ingredient
 from nutrition.models import MealPlan
 from users.models import User, UserProfile
 from users.serializers import UserSerializer
+from users.utils import send_confirmation_email
+from users.api import RecalculateMacrosHelper
 import json
 import requests
 from django.core.cache import cache
@@ -114,7 +116,17 @@ def index(request):
         context['pantry_items'] = PantryItem.objects.filter(user=request.user).count()
         context['meal_plans'] = MealPlan.objects.filter(user=request.user).count()
         context['recent_emotions'] = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')[:5]
-        context['pantry_ingredients'] = list(PantryItem.objects.filter(user=request.user).values_list('ingredient__name', flat=True))
+        # Ingredient model uses `name_english` / `name_nepali`; prefer English name for display,
+        # fall back to Nepali name when English is not available.
+        pantry_qs = PantryItem.objects.filter(user=request.user).values(
+            'ingredient__name_english', 'ingredient__name_nepali'
+        )
+        pantry_names = []
+        for row in pantry_qs:
+            en = row.get('ingredient__name_english')
+            ne = row.get('ingredient__name_nepali')
+            pantry_names.append(en or ne or '')
+        context['pantry_ingredients'] = pantry_names
     else:
         context['emotions_count'] = EmotionLog.objects.count()
         context['recipes_count'] = Recipe.objects.count()
@@ -170,8 +182,12 @@ def register(request):
                 email=email,
                 password=password
             )
+            # Newly registered users require email confirmation
+            user.is_active = False
+            user.save()
             UserProfile.objects.create(user=user)
-            messages.success(request, 'Account created successfully! Please login.')
+            send_confirmation_email(request, user)
+            messages.success(request, 'Account created. Please check your email to confirm your account.')
             return redirect('login')
         except Exception as e:
             messages.error(request, f'Error: {str(e)}')
@@ -386,7 +402,7 @@ def add_pantry_item(request):
         expiry = request.POST.get('expiry', None)
         
         ingredient, created = Ingredient.objects.get_or_create(
-            name=ingredient_name,
+            name_english=ingredient_name,
             defaults={'nutrition_data': {}}
         )
         
@@ -406,7 +422,7 @@ def add_pantry_item(request):
 def remove_pantry_item(request, id):
     """Remove item from pantry"""
     item = get_object_or_404(PantryItem, id=id, user=request.user)
-    ingredient_name = item.ingredient.name
+    ingredient_name = getattr(item.ingredient, 'name', str(item.ingredient))
     item.delete()
     messages.success(request, f'Removed {ingredient_name} from pantry!')
     return redirect('pantry')
@@ -506,3 +522,68 @@ def user_dashboard(request):
         'recipes': recipes,
     }
     return render(request, 'app/user_dashboard.html', context)
+
+
+@login_required(login_url='login')
+def onboard(request):
+    """Web onboarding view: show form and handle POST to save onboarding data."""
+    user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+    if request.method == 'POST':
+        # Update fields from POST and recalculate macros
+        try:
+            height = request.POST.get('height_cm')
+            weight = request.POST.get('current_weight_kg')
+            age = request.POST.get('age')
+            gender = request.POST.get('gender')
+            activity_level = request.POST.get('activity_level')
+            primary_goal = request.POST.get('primary_goal')
+            diet_type = request.POST.get('diet_type')
+            meal_count = request.POST.get('meal_count_per_day')
+
+            if height:
+                request.user.height_cm = height
+            if weight:
+                request.user.current_weight_kg = weight
+            if age:
+                try:
+                    request.user.age = int(age)
+                except Exception:
+                    pass
+            if gender:
+                request.user.gender = gender
+            if activity_level:
+                request.user.activity_level = activity_level
+            if primary_goal:
+                request.user.primary_goal = primary_goal
+            if diet_type:
+                request.user.diet_type = diet_type
+            if meal_count:
+                try:
+                    request.user.meal_count_per_day = int(meal_count)
+                except Exception:
+                    pass
+
+            # Recalculate macros
+            RecalculateMacrosHelper(request.user).execute()
+            request.user.is_setup_complete = True
+            request.user.preferences_updated_at = timezone.now()
+            request.user.save()
+
+            # Save profile extras
+            dietary = request.POST.get('dietary_preferences')
+            allergies = request.POST.get('allergies')
+            if dietary:
+                user_profile.dietary_preferences = dietary.split(',')
+            if allergies:
+                user_profile.allergies = allergies.split(',')
+            user_profile.save()
+
+            messages.success(request, 'Onboarding complete. Your plan has been personalized.')
+            return redirect('home')
+        except Exception as e:
+            messages.error(request, f'Error during onboarding: {e}')
+            return redirect('onboard')
+
+    context = {'profile': user_profile, 'user': request.user}
+    return render(request, 'app/onboard.html', context)

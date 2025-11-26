@@ -6,6 +6,8 @@ from django.utils import timezone
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
+    # Email verification flag
+    email_confirmed = models.BooleanField(default=False)
 
     # Body metrics
     height_cm = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
