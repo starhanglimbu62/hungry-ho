@@ -13,7 +13,12 @@ try:
 except Exception:
     ort = None
 
-MODEL_URL = "https://github.com/onnx/models/raw/main/vision/body_analysis/emotion_ferplus/model/emotion-ferplus-8.onnx"
+MODEL_URLS = [
+    # Primary (previous): github raw (may 404 if upstream reorganized)
+    "https://github.com/onnx/models/raw/main/vision/body_analysis/emotion_ferplus/model/emotion-ferplus-8.onnx",
+    # Raw.githubusercontent alternative
+    "https://raw.githubusercontent.com/onnx/models/main/vision/body_analysis/emotion_ferplus/model/emotion-ferplus-8.onnx",
+]
 MODEL_FILENAME = "emotion-ferplus-8.onnx"
 DEFAULT_MODEL_DIR = os.path.join(os.path.dirname(__file__), 'models')
 DEFAULT_MODEL_PATH = os.path.join(DEFAULT_MODEL_DIR, MODEL_FILENAME)
@@ -52,14 +57,20 @@ class EmotionModel:
         if os.path.exists(self.model_path) and not force_download:
             return True
 
-        # Download model
-        try:
-            print(f"Downloading emotion model to {self.model_path} from {MODEL_URL}")
-            urllib.request.urlretrieve(MODEL_URL, self.model_path)
-            return True
-        except Exception as e:
-            print(f"Failed to download model: {e}")
-            return False
+        # Attempt to download model from a list of candidate URLs
+        for url in MODEL_URLS:
+            try:
+                print(f"Attempting to download emotion model from {url} to {self.model_path}")
+                urllib.request.urlretrieve(url, self.model_path)
+                print("Download succeeded")
+                return True
+            except Exception as e:
+                print(f"Download attempt failed for {url}: {e}")
+
+        # If automatic download fails, explain how to manually provide the model
+        print("Automatic model download failed. To enable local ONNX inference, manually place the file at:", self.model_path)
+        print("You can download a suitable FER+ ONNX model from the ONNX Model Zoo and save it as 'emotion-ferplus-8.onnx' in the 'emotions/models/' directory.")
+        return False
 
     def load(self) -> bool:
         if ort is None:
@@ -126,19 +137,26 @@ class EmotionModel:
 
         try:
             inp = self._preprocess(image_bytes)
+            print(f"[DEBUG] Input shape: {inp.shape}, min: {np.min(inp):.3f}, max: {np.max(inp):.3f}, mean: {np.mean(inp):.3f}")
             ort_inputs = {self.input_name: inp}
             outputs = self.session.run(None, ort_inputs)
+            print(f"[DEBUG] Raw outputs count: {len(outputs)}, output[0] shape: {outputs[0].shape}")
             # The model returns logits for 8 classes
             logits = outputs[0]
+            print(f"[DEBUG] Logits: {logits}")
             # convert to probabilities
             exps = np.exp(logits - np.max(logits))
             probs = exps / exps.sum(axis=1, keepdims=True)
+            print(f"[DEBUG] Probabilities: {probs[0]}")
             top_idx = int(np.argmax(probs[0]))
             emotion = EMOTION_LABELS[top_idx]
             confidence = float(probs[0][top_idx])
+            print(f"[DEBUG] Top emotion: {emotion} (idx={top_idx}) with confidence: {confidence}")
             return {'emotion': emotion.capitalize(), 'confidence': round(confidence, 3)}
         except Exception as e:
             print(f"EmotionModel prediction failed: {e}")
+            import traceback
+            traceback.print_exc()
             return None
 
 

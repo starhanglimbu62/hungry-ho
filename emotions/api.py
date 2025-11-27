@@ -42,9 +42,12 @@ def analyze_emotion(request):
             from .model import get_default_model
             model = get_default_model()
             # Ensure session loaded (tries to download model if missing)
+            print(f"[DEBUG] Model available: {model.available()}")
             if model.load():
+                print(f"[DEBUG] Model loaded successfully. Running prediction...")
                 # run prediction
                 ml = model.predict(image_data)
+                print(f"[DEBUG] Prediction result: {ml}")
                 if ml:
                     result = {
                         'emotion': ml.get('emotion'),
@@ -52,9 +55,15 @@ def analyze_emotion(request):
                         'saved_image': f'/media/emotions/{filename}',
                         'source': 'local'
                     }
+                    print(f"[DEBUG] Returning emotion result: {result}")
                     return JsonResponse(result)
-        except Exception:
+            else:
+                print(f"[DEBUG] Failed to load model")
+        except Exception as e:
             # model not available or failed — fall back to OpenAI or default
+            print(f"[DEBUG] Exception during ONNX model inference: {e}")
+            import traceback
+            traceback.print_exc()
             pass
 
         # Try to use OpenAI to analyze the image if API key is configured.
@@ -147,6 +156,45 @@ def analyze_emotion(request):
                     pass
 
         # Fallback detection logic: return neutral if OpenAI not configured or failed
+        # Lightweight heuristic fallback using OpenCV smile detector
+        try:
+            import cv2
+            import numpy as np
+            # Load image into numpy
+            nparr = np.frombuffer(image_data, np.uint8)
+            img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+            # Face detection first
+            face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+            faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(48, 48))
+            smile_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_smile.xml')
+
+            detected_emotion = None
+            detected_conf = 0.5
+            if len(faces) > 0:
+                # analyze largest face for smile
+                faces = sorted(faces, key=lambda r: r[2] * r[3], reverse=True)
+                x, y, w, h = faces[0]
+                roi_gray = gray[y:y + h, x:x + w]
+                smiles = smile_cascade.detectMultiScale(roi_gray, scaleFactor=1.7, minNeighbors=20)
+                if len(smiles) > 0:
+                    detected_emotion = 'Happiness'
+                    # confidence increases with number of smile detections relative to face size
+                    detected_conf = min(0.9, 0.5 + min(0.4, len(smiles) * 0.1))
+
+            if detected_emotion:
+                result = {
+                    'emotion': detected_emotion,
+                    'confidence': detected_conf,
+                    'saved_image': f'/media/emotions/{filename}',
+                    'source': 'heuristic'
+                }
+                return JsonResponse(result)
+        except Exception as e:
+            print(f"Heuristic fallback failed: {e}")
+
+        # Final fallback: return neutral
         result = {
             'emotion': 'Neutral',
             'confidence': 0.5,
