@@ -66,22 +66,17 @@ def get_meals_from_api(search_query: str | None = None):
             meals = []
     else:
         meals = cached
-    try:
-        with open(local_path, 'r', encoding='utf-8') as f:
-            payload = json.load(f)
-            meals = payload.get('meals', [])
-            if search_query:
-                # simple case-insensitive substring match on `strMeal` or `strTags`.
-                # This is intentionally straightforward so template searches behave as
-                # expected — more advanced search (full-text) can be introduced later.
-                q = search_query.lower()
-                results = [m for m in meals if q in (m.get('strMeal') or '').lower() or q in (m.get('strTags') or '').lower()]
-                return results
+    
+    # Apply search filter if query provided
+    if search_query:
+        # simple case-insensitive substring match on `strMeal` or `strTags`.
+        # This is intentionally straightforward so template searches behave as
+        # expected — more advanced search (full-text) can be introduced later.
+        q = search_query.lower()
+        results = [m for m in meals if q in (m.get('strMeal') or '').lower() or q in (m.get('strTags') or '').lower()]
+        return results
+    
     return meals
-    except FileNotFoundError:
-        # Local dataset not present — return empty set and let caller handle
-        print(f"Local recipes file not found: {local_path}")
-        return []
 
 def get_meal_details(meal_id: str | int):
     """Return a single recipe dict by id from the local dataset.
