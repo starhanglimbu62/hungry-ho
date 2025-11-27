@@ -61,6 +61,7 @@ class User(AbstractUser):
     # Allergies and dislikes
     allergies = models.JSONField(default=list, blank=True, help_text="e.g., ['peanuts', 'shellfish']")
     disliked_ingredients = models.JSONField(default=list, blank=True, help_text="Ingredients user doesn't like")
+    favorite_foods = models.JSONField(default=list, blank=True, help_text="Favorite foods and ingredients user prefers")
 
     # Settings
     preferred_cuisine_regions = models.JSONField(default=list, help_text="['Kathmandu', 'Newari', 'Thakali']")

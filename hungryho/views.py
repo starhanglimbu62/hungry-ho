@@ -546,65 +546,101 @@ def user_dashboard(request):
 
 
 @login_required(login_url='login')
+@login_required(login_url='login')
 def onboard(request):
-    """Web onboarding view: show form and handle POST to save onboarding data."""
+    """Web onboarding view: multi-step form for user preferences.
+    
+    Steps:
+    1. Gender & Age
+    2. Height & Weight
+    3. Activity Level
+    4. Primary Goal
+    5. Diet Type
+    6. Allergies
+    7. Favorite Foods
+    """
     user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':
-        # Update fields from POST and recalculate macros
         try:
-            height = request.POST.get('height_cm')
-            weight = request.POST.get('current_weight_kg')
-            age = request.POST.get('age')
-            gender = request.POST.get('gender')
-            activity_level = request.POST.get('activity_level')
-            primary_goal = request.POST.get('primary_goal')
-            diet_type = request.POST.get('diet_type')
-            meal_count = request.POST.get('meal_count_per_day')
+            # Step 1: Gender & Age
+            if request.POST.get('gender'):
+                request.user.gender = request.POST.get('gender')
+            if request.POST.get('age'):
+                request.user.age = int(request.POST.get('age'))
+            
+            # Step 2: Height & Weight
+            if request.POST.get('height_cm'):
+                request.user.height_cm = request.POST.get('height_cm')
+            if request.POST.get('current_weight_kg'):
+                request.user.current_weight_kg = request.POST.get('current_weight_kg')
+            
+            # Step 3: Activity Level
+            if request.POST.get('activity_level'):
+                request.user.activity_level = request.POST.get('activity_level')
+            
+            # Step 4: Primary Goal
+            if request.POST.get('primary_goal'):
+                request.user.primary_goal = request.POST.get('primary_goal')
+            
+            # Step 5: Diet Type
+            if request.POST.get('diet_type'):
+                request.user.diet_type = request.POST.get('diet_type')
+            
+            # Step 6: Allergies (comma-separated)
+            allergies_input = request.POST.get('allergies', '').strip()
+            if allergies_input:
+                allergy_list = [a.strip() for a in allergies_input.split(',') if a.strip()]
+                request.user.allergies = allergy_list
+            
+            # Step 7: Favorite Foods (comma-separated)
+            favorite_input = request.POST.get('favorite_foods', '').strip()
+            if favorite_input:
+                favorite_list = [f.strip() for f in favorite_input.split(',') if f.strip()]
+                request.user.favorite_foods = favorite_list
 
-            if height:
-                request.user.height_cm = height
-            if weight:
-                request.user.current_weight_kg = weight
-            if age:
-                try:
-                    request.user.age = int(age)
-                except Exception:
-                    pass
-            if gender:
-                request.user.gender = gender
-            if activity_level:
-                request.user.activity_level = activity_level
-            if primary_goal:
-                request.user.primary_goal = primary_goal
-            if diet_type:
-                request.user.diet_type = diet_type
-            if meal_count:
-                try:
-                    request.user.meal_count_per_day = int(meal_count)
-                except Exception:
-                    pass
-
-            # Recalculate macros
+            # Recalculate macros based on metrics
             RecalculateMacrosHelper(request.user).execute()
+            
+            # Mark setup as complete
             request.user.is_setup_complete = True
             request.user.preferences_updated_at = timezone.now()
             request.user.save()
 
-            # Save profile extras
-            dietary = request.POST.get('dietary_preferences')
-            allergies = request.POST.get('allergies')
-            if dietary:
-                user_profile.dietary_preferences = dietary.split(',')
-            if allergies:
-                user_profile.allergies = allergies.split(',')
+            # Save profile
             user_profile.save()
 
-            messages.success(request, 'Onboarding complete. Your plan has been personalized.')
+            messages.success(request, '🎉 Onboarding complete! Your personalized plan is ready.')
             return redirect('home')
+        
         except Exception as e:
-            messages.error(request, f'Error during onboarding: {e}')
+            LOG.error(f'Onboarding error for user {request.user.id}: {str(e)}')
+            messages.error(request, f'Error during onboarding: {str(e)}')
             return redirect('onboard')
 
-    context = {'profile': user_profile, 'user': request.user}
+    context = {
+        'profile': user_profile,
+        'user': request.user,
+        'activity_levels': [
+            ('sedentary', '😴 Sedentary'),
+            ('light', '🚶 Light'),
+            ('moderate', '🏃 Moderate'),
+            ('active', '💪 Active'),
+            ('very_active', '⚡ Very Active'),
+        ],
+        'goals': [
+            ('lose_weight', '⬇️ Lose Weight'),
+            ('gain_muscle', '💪 Gain Muscle'),
+            ('maintain', '⚖️ Maintain'),
+            ('improve_health', '❤️ Improve Health'),
+        ],
+        'diet_types': [
+            ('omnivore', '🍽️ Omnivore'),
+            ('vegetarian', '🥬 Vegetarian'),
+            ('vegan', '🌱 Vegan'),
+            ('pescatarian', '🐟 Pescatarian'),
+            ('keto', '🥑 Keto'),
+            ('gluten_free', '🚫 Gluten Free'),
+        ],
+    }
     return render(request, 'app/onboard.html', context)

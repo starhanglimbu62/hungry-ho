@@ -1,76 +1,455 @@
 {% extends "app/base.html" %}
 
-{% block title %}Onboarding - Hungry Ho{% endblock %}
+{% block title %}Let's Get Started - Hungry Ho{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8">
-    <div class="text-center mb-6">
-        <h1 class="text-3xl font-bold text-green-600">Welcome — Let's personalize your plan</h1>
-        <p class="text-gray-600 mt-2">Tell us a bit about yourself to get tailored meal plans.</p>
+<style>
+    .step-container {
+        display: none;
+    }
+    
+    .step-container.active {
+        display: block;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .progress-bar {
+        height: 4px;
+        background: #e5e7eb;
+        border-radius: 2px;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #16a34a, #22c55e);
+        transition: width 0.3s ease;
+    }
+    
+    .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e5e7eb;
+        color: #6b7280;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+    
+    .step-badge.completed {
+        background: #16a34a;
+        color: white;
+    }
+    
+    .chip {
+        display: inline-block;
+        padding: 8px 12px;
+        margin: 4px;
+        background: #f0fdf4;
+        border: 2px solid #16a34a;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+    }
+    
+    .chip:hover {
+        background: #16a34a;
+        color: white;
+    }
+    
+    .chip.selected {
+        background: #16a34a;
+        color: white;
+    }
+    
+    .chip-group {
+        margin: 1.5rem 0;
+    }
+    
+    .input-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .input-group label {
+        display: block;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+    
+    .input-group input,
+    .input-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+    
+    .input-group input:focus,
+    .input-group select:focus {
+        outline: none;
+        border-color: #16a34a;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .btn-prev, .btn-next, .btn-submit {
+        flex: 1;
+        padding: 1rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+    
+    .btn-prev {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+    
+    .btn-prev:hover {
+        background: #e5e7eb;
+    }
+    
+    .btn-next, .btn-submit {
+        background: linear-gradient(135deg, #16a34a, #22c55e);
+        color: white;
+    }
+    
+    .btn-next:hover, .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(22, 163, 74, 0.3);
+    }
+    
+    .btn-next:disabled, .btn-submit:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+</style>
+
+<div class="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 py-8 px-4">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">🍴 Let's Get Started</h1>
+            <p class="text-xl text-gray-600">Tell us about yourself to get personalized meal plans</p>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="mb-8">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <p class="text-center text-sm text-gray-600 mt-2"><span id="stepCounter">1</span> of 7 steps</p>
+        </div>
+        
+        <!-- Form -->
+        <form id="onboardForm" method="POST" class="bg-white rounded-2xl shadow-xl p-8">
+            {% csrf_token %}
+            
+            <!-- STEP 1: Gender & Age -->
+            <div class="step-container active" data-step="1">
+                <div class="step-badge completed">1</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Let's start with the basics</h2>
+                <p class="text-gray-600 mb-6">We'll use this to calculate your nutrition needs</p>
+                
+                <div class="input-group">
+                    <label>What's your gender?</label>
+                    <div class="chip-group">
+                        <button type="button" class="chip" data-value="male" onclick="selectChip(this, 'gender')">👨 Male</button>
+                        <button type="button" class="chip" data-value="female" onclick="selectChip(this, 'gender')">👩 Female</button>
+                        <button type="button" class="chip" data-value="other" onclick="selectChip(this, 'gender')">🙂 Other</button>
+                    </div>
+                    <input type="hidden" name="gender" id="gender" required>
+                </div>
+                
+                <div class="input-group">
+                    <label>How old are you?</label>
+                    <input type="number" name="age" id="age" min="13" max="120" placeholder="e.g., 25" required>
+                </div>
+            </div>
+            
+            <!-- STEP 2: Height & Weight -->
+            <div class="step-container" data-step="2">
+                <div class="step-badge">2</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Your measurements</h2>
+                <p class="text-gray-600 mb-6">Help us understand your current fitness level</p>
+                
+                <div class="input-group">
+                    <label>Height (cm)</label>
+                    <input type="number" name="height_cm" id="height_cm" step="0.1" placeholder="e.g., 175" required>
+                </div>
+                
+                <div class="input-group">
+                    <label>Current weight (kg)</label>
+                    <input type="number" name="current_weight_kg" id="current_weight_kg" step="0.1" placeholder="e.g., 75" required>
+                </div>
+            </div>
+            
+            <!-- STEP 3: Activity Level -->
+            <div class="step-container" data-step="3">
+                <div class="step-badge">3</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">How active are you?</h2>
+                <p class="text-gray-600 mb-6">This helps us calculate your daily calorie needs</p>
+                
+                <div class="chip-group">
+                    <button type="button" class="chip" data-value="sedentary" onclick="selectChip(this, 'activity_level')">😴 Sedentary (little exercise)</button>
+                    <button type="button" class="chip" data-value="light" onclick="selectChip(this, 'activity_level')">🚶 Light (1-3 days/week)</button>
+                    <button type="button" class="chip" data-value="moderate" onclick="selectChip(this, 'activity_level')">🏃 Moderate (3-5 days/week)</button>
+                    <button type="button" class="chip" data-value="active" onclick="selectChip(this, 'activity_level')">💪 Active (6-7 days/week)</button>
+                    <button type="button" class="chip" data-value="very_active" onclick="selectChip(this, 'activity_level')">⚡ Very Active (intense training)</button>
+                </div>
+                <input type="hidden" name="activity_level" id="activity_level" required>
+            </div>
+            
+            <!-- STEP 4: Primary Goal -->
+            <div class="step-container" data-step="4">
+                <div class="step-badge">4</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">What's your main goal?</h2>
+                <p class="text-gray-600 mb-6">We'll adjust your meal plan accordingly</p>
+                
+                <div class="chip-group">
+                    <button type="button" class="chip" data-value="lose_weight" onclick="selectChip(this, 'primary_goal')">⬇️ Lose Weight</button>
+                    <button type="button" class="chip" data-value="gain_muscle" onclick="selectChip(this, 'primary_goal')">💪 Gain Muscle</button>
+                    <button type="button" class="chip" data-value="maintain" onclick="selectChip(this, 'primary_goal')">⚖️ Maintain</button>
+                    <button type="button" class="chip" data-value="improve_health" onclick="selectChip(this, 'primary_goal')">❤️ Improve Health</button>
+                </div>
+                <input type="hidden" name="primary_goal" id="primary_goal" required>
+            </div>
+            
+            <!-- STEP 5: Diet Type -->
+            <div class="step-container" data-step="5">
+                <div class="step-badge">5</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Dietary preferences</h2>
+                <p class="text-gray-600 mb-6">Any dietary restrictions or preferences?</p>
+                
+                <div class="chip-group">
+                    <button type="button" class="chip" data-value="omnivore" onclick="selectChip(this, 'diet_type')">🍽️ Omnivore</button>
+                    <button type="button" class="chip" data-value="vegetarian" onclick="selectChip(this, 'diet_type')">🥬 Vegetarian</button>
+                    <button type="button" class="chip" data-value="vegan" onclick="selectChip(this, 'diet_type')">🌱 Vegan</button>
+                    <button type="button" class="chip" data-value="pescatarian" onclick="selectChip(this, 'diet_type')">🐟 Pescatarian</button>
+                    <button type="button" class="chip" data-value="keto" onclick="selectChip(this, 'diet_type')">🥑 Keto</button>
+                    <button type="button" class="chip" data-value="gluten_free" onclick="selectChip(this, 'diet_type')">🚫 Gluten Free</button>
+                </div>
+                <input type="hidden" name="diet_type" id="diet_type" required>
+            </div>
+            
+            <!-- STEP 6: Allergies -->
+            <div class="step-container" data-step="6">
+                <div class="step-badge">6</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Food allergies</h2>
+                <p class="text-gray-600 mb-6">Click to add or type to search</p>
+                
+                <div class="chip-group" id="allergyChips">
+                    <button type="button" class="chip" data-value="peanuts" onclick="toggleChip(this, 'allergies')">🥜 Peanuts</button>
+                    <button type="button" class="chip" data-value="tree nuts" onclick="toggleChip(this, 'allergies')">🌳 Tree Nuts</button>
+                    <button type="button" class="chip" data-value="shellfish" onclick="toggleChip(this, 'allergies')">🦞 Shellfish</button>
+                    <button type="button" class="chip" data-value="milk" onclick="toggleChip(this, 'allergies')">🥛 Milk</button>
+                    <button type="button" class="chip" data-value="eggs" onclick="toggleChip(this, 'allergies')">🥚 Eggs</button>
+                    <button type="button" class="chip" data-value="soy" onclick="toggleChip(this, 'allergies')">🫘 Soy</button>
+                    <button type="button" class="chip" data-value="wheat" onclick="toggleChip(this, 'allergies')">🌾 Wheat</button>
+                    <button type="button" class="chip" data-value="fish" onclick="toggleChip(this, 'allergies')">🐠 Fish</button>
+                </div>
+                <textarea name="allergies" id="allergies" class="w-full px-3 py-2 border-2 border-d1d5db rounded-lg mt-4" placeholder="Add other allergies or foods to avoid..." rows="3"></textarea>
+                <input type="hidden" id="selectedAllergies" value="">
+            </div>
+            
+            <!-- STEP 7: Favorite Foods -->
+            <div class="step-container" data-step="7">
+                <div class="step-badge">7</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Your favorite foods</h2>
+                <p class="text-gray-600 mb-6">Tell us what you love to eat (click to select)</p>
+                
+                <div class="chip-group">
+                    <button type="button" class="chip" data-value="chicken" onclick="toggleChip(this, 'favorite_foods')">🍗 Chicken</button>
+                    <button type="button" class="chip" data-value="fish" onclick="toggleChip(this, 'favorite_foods')">🐟 Fish</button>
+                    <button type="button" class="chip" data-value="beef" onclick="toggleChip(this, 'favorite_foods')">🥩 Beef</button>
+                    <button type="button" class="chip" data-value="rice" onclick="toggleChip(this, 'favorite_foods')">🍚 Rice</button>
+                    <button type="button" class="chip" data-value="pasta" onclick="toggleChip(this, 'favorite_foods')">🍝 Pasta</button>
+                    <button type="button" class="chip" data-value="vegetables" onclick="toggleChip(this, 'favorite_foods')">🥦 Vegetables</button>
+                    <button type="button" class="chip" data-value="fruits" onclick="toggleChip(this, 'favorite_foods')">🍎 Fruits</button>
+                    <button type="button" class="chip" data-value="dairy" onclick="toggleChip(this, 'favorite_foods')">🧀 Dairy</button>
+                    <button type="button" class="chip" data-value="spicy" onclick="toggleChip(this, 'favorite_foods')">🌶️ Spicy Food</button>
+                    <button type="button" class="chip" data-value="desserts" onclick="toggleChip(this, 'favorite_foods')">🍰 Desserts</button>
+                </div>
+                <textarea name="favorite_foods" id="favorite_foods" class="w-full px-3 py-2 border-2 border-d1d5db rounded-lg mt-4" placeholder="Add other favorite foods..." rows="3"></textarea>
+                <input type="hidden" id="selectedFavoriteFoods" value="">
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <div class="button-group mt-8">
+                <button type="button" class="btn-prev" id="prevBtn" onclick="previousStep()" style="display: none;">← Previous</button>
+                <button type="button" class="btn-next" id="nextBtn" onclick="nextStep()">Next →</button>
+                <button type="submit" class="btn-submit" id="submitBtn" style="display: none;">Complete Onboarding</button>
+            </div>
+        </form>
     </div>
-
-    <form method="POST">
-        {% csrf_token %}
-        <div class="grid grid-cols-2 gap-4">
-            <div>
-                <label class="block text-gray-700">Height (cm)</label>
-                <input type="number" name="height_cm" step="0.1" required class="w-full px-3 py-2 border rounded" value="{{ request.user.height_cm|default_if_none:'' }}">
-            </div>
-            <div>
-                <label class="block text-gray-700">Weight (kg)</label>
-                <input type="number" name="current_weight_kg" step="0.1" required class="w-full px-3 py-2 border rounded" value="{{ request.user.current_weight_kg|default_if_none:'' }}">
-            </div>
-            <div>
-                <label class="block text-gray-700">Age</label>
-                <input type="number" name="age" required class="w-full px-3 py-2 border rounded" value="{{ request.user.age|default_if_none:'' }}">
-            </div>
-            <div>
-                <label class="block text-gray-700">Gender</label>
-                <select name="gender" class="w-full px-3 py-2 border rounded">
-                    <option value="male" {% if request.user.gender == 'male' %}selected{% endif %}>Male</option>
-                    <option value="female" {% if request.user.gender == 'female' %}selected{% endif %}>Female</option>
-                    <option value="other" {% if request.user.gender == 'other' %}selected{% endif %}>Other</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-gray-700">Activity Level</label>
-                <select name="activity_level" class="w-full px-3 py-2 border rounded">
-                    <option value="sedentary">Sedentary</option>
-                    <option value="light">Light</option>
-                    <option value="moderate" selected>Moderate</option>
-                    <option value="active">Active</option>
-                    <option value="very_active">Very active</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-gray-700">Primary Goal</label>
-                <select name="primary_goal" class="w-full px-3 py-2 border rounded">
-                    <option value="lose_weight">Lose weight</option>
-                    <option value="gain_muscle">Gain muscle</option>
-                    <option value="maintain" selected>Maintain</option>
-                    <option value="improve_health">Improve health</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-gray-700">Diet Type</label>
-                <select name="diet_type" class="w-full px-3 py-2 border rounded">
-                    <option value="omnivore">Omnivore</option>
-                    <option value="vegetarian">Vegetarian</option>
-                    <option value="vegan">Vegan</option>
-                    <option value="pescatarian">Pescatarian</option>
-                    <option value="keto">Keto</option>
-                    <option value="gluten_free">Gluten-free</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-gray-700">Meals per day</label>
-                <input type="number" name="meal_count_per_day" min="1" max="6" value="3" class="w-full px-3 py-2 border rounded">
-            </div>
-        </div>
-
-        <div class="mt-6">
-            <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded">Complete Onboarding</button>
-        </div>
-    </form>
 </div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 7;
+    
+    function showStep(step) {
+        // Hide all steps
+        document.querySelectorAll('.step-container').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Show current step
+        document.querySelector(`[data-step="${step}"]`).classList.add('active');
+        
+        // Update progress
+        updateProgress();
+        updateButtons();
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function updateProgress() {
+        const progress = (currentStep / totalSteps) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('stepCounter').textContent = currentStep;
+    }
+    
+    function updateButtons() {
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        prevBtn.style.display = currentStep === 1 ? 'none' : 'block';
+        nextBtn.style.display = currentStep === totalSteps ? 'none' : 'block';
+        submitBtn.style.display = currentStep === totalSteps ? 'block' : 'none';
+        
+        // Mark completed steps
+        document.querySelectorAll('.step-badge').forEach((badge, index) => {
+            if (index + 1 < currentStep) {
+                badge.classList.add('completed');
+                badge.textContent = '✓';
+            } else {
+                badge.classList.remove('completed');
+                badge.textContent = index + 1;
+            }
+        });
+    }
+    
+    function nextStep() {
+        if (validateStep(currentStep)) {
+            currentStep++;
+            showStep(currentStep);
+        }
+    }
+    
+    function previousStep() {
+        if (currentStep > 1) {
+            currentStep--;
+            showStep(currentStep);
+        }
+    }
+    
+    function validateStep(step) {
+        switch(step) {
+            case 1:
+                return document.getElementById('gender').value && document.getElementById('age').value;
+            case 2:
+                return document.getElementById('height_cm').value && document.getElementById('current_weight_kg').value;
+            case 3:
+                return document.getElementById('activity_level').value;
+            case 4:
+                return document.getElementById('primary_goal').value;
+            case 5:
+                return document.getElementById('diet_type').value;
+            default:
+                return true;
+        }
+    }
+    
+    function selectChip(button, fieldName) {
+        event.preventDefault();
+        // Deselect all in group
+        button.parentElement.querySelectorAll('.chip').forEach(chip => {
+            chip.classList.remove('selected');
+        });
+        // Select clicked
+        button.classList.add('selected');
+        document.getElementById(fieldName).value = button.dataset.value;
+    }
+    
+    function toggleChip(button, fieldName) {
+        event.preventDefault();
+        button.classList.toggle('selected');
+        updateMultiSelect(fieldName);
+    }
+    
+    function updateMultiSelect(fieldName) {
+        const selected = [];
+        document.querySelectorAll(`#${fieldName === 'allergies' ? 'allergyChips' : 'favorite_foods'} .chip.selected`).forEach(chip => {
+            selected.push(chip.dataset.value);
+        });
+        
+        const textarea = document.getElementById(fieldName);
+        const hiddenInput = document.getElementById(`selected${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)}`);
+        
+        if (selected.length > 0) {
+            hiddenInput.value = selected.join(',');
+            // Add selected items to textarea display
+            const additionalText = textarea.value.trim();
+            if (additionalText && !selected.includes(additionalText)) {
+                textarea.value = selected.join(', ') + '\n' + additionalText;
+            } else {
+                textarea.value = selected.join(', ');
+            }
+        }
+    }
+    
+    // Handle form submission
+    document.getElementById('onboardForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Combine selected and textarea values for allergies
+        const allergyChips = document.querySelectorAll('#allergyChips .chip.selected');
+        const allergyList = Array.from(allergyChips).map(c => c.dataset.value);
+        const allergyText = document.getElementById('allergies').value.trim();
+        const allAllergies = allergyList.concat(allergyText.split(',').map(s => s.trim()).filter(s => s));
+        document.getElementById('allergies').value = allAllergies.join(',');
+        
+        // Combine selected and textarea values for favorite foods
+        const foodChips = document.querySelectorAll('[onclick*="favorite_foods"].chip.selected');
+        const foodList = Array.from(foodChips).map(c => c.dataset.value);
+        const foodText = document.getElementById('favorite_foods').value.trim();
+        const allFoods = foodList.concat(foodText.split(',').map(s => s.trim()).filter(s => s));
+        document.getElementById('favorite_foods').value = allFoods.join(',');
+        
+        this.submit();
+    });
+    
+    // Initialize
+    showStep(1);
+</script>
 {% endblock %}

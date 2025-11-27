@@ -38,7 +38,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             # Goals & diet
             'primary_goal', 'diet_type',
             # Preferences
-            'allergies', 'disliked_ingredients', 'preferred_cuisine_regions',
+            'allergies', 'disliked_ingredients', 'favorite_foods', 'preferred_cuisine_regions',
             'meal_count_per_day', 'budget_level', 'budget_per_day_npr',
             # Macro targets
             'target_calories', 'target_protein_g', 'target_carbs_g', 'target_fat_g',
@@ -87,6 +87,11 @@ class OnboardingSerializer(serializers.Serializer):
         default=list
     )
     disliked_ingredients = serializers.ListField(
+        child=serializers.CharField(),
+        required=False,
+        default=list
+    )
+    favorite_foods = serializers.ListField(
         child=serializers.CharField(),
         required=False,
         default=list
