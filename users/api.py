@@ -394,6 +394,78 @@ class GoogleSignInAPIView(APIView):
         return Response({'token': token_obj.key, 'user': UserProfileSerializer(user).data}, status=status.HTTP_200_OK)
 
 
+class FacebookSignInAPIView(APIView):
+    """Exchange a Facebook access token from the client for a local auth token.
+
+    Client should POST { "access_token": "..." }. The view will verify the token
+    with Facebook's Graph API, create or lookup a user by email, and return a DRF token.
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        access_token = request.data.get('access_token')
+        if not access_token:
+            return Response({'error': 'Missing access_token'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Verify token with Facebook Graph API
+        try:
+            url = 'https://graph.facebook.com/me'
+            params = urllib.parse.urlencode({
+                'access_token': access_token,
+                'fields': 'id,email,name,picture'
+            })
+            full = f"{url}?{params}"
+            with urllib.request.urlopen(full, timeout=5) as resp:
+                body = resp.read().decode('utf-8')
+                info = json.loads(body)
+        except Exception as e:
+            return Response({'error': f'Failed to verify Facebook token: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Check for errors in response
+        if 'error' in info:
+            error_msg = info.get('error', {}).get('message', 'Unknown error')
+            return Response({'error': f'Facebook API error: {error_msg}'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Get email from Facebook response
+        email = info.get('email')
+        if not email:
+            return Response({'error': 'Facebook account email not accessible'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Get or create a user
+        username = email.split('@')[0]
+        user, created = User.objects.get_or_create(email=email, defaults={'username': username})
+        if created:
+            # New users from Facebook are marked active + email_confirmed
+            user.is_active = True
+            user.email_confirmed = True
+            user.set_unusable_password()
+            # Set name if available
+            name = info.get('name', '')
+            if name:
+                parts = name.split(' ', 1)
+                user.first_name = parts[0]
+                if len(parts) > 1:
+                    user.last_name = parts[1]
+            user.save()
+
+        # Ensure email_confirmed true for existing user
+        if not user.email_confirmed:
+            user.email_confirmed = True
+            user.save()
+
+        # Also create a server-side session so web clients can use session auth
+        try:
+            django_login(request, user)
+        except Exception:
+            # Ignore session failures for token-only clients
+            pass
+
+        # Create or get auth token
+        token_obj, _ = Token.objects.get_or_create(user=user)
+
+        return Response({'token': token_obj.key, 'user': UserProfileSerializer(user).data}, status=status.HTTP_200_OK)
+
+
 class RegisterAPIView(APIView):
     """API endpoint to register a new user via DRF.
 

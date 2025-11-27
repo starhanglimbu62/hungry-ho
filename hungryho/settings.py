@@ -131,8 +131,12 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# OAuth Configuration
 # Google OAuth client id (optional). Set in environment for production.
 GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '')
+
+# Facebook App ID (optional). Set in environment for production.
+FACEBOOK_APP_ID = os.getenv('FACEBOOK_APP_ID', '')
 
 # CORS (Cross Origin Resource Sharing)
 # For development it's convenient to allow all origins so the PWA or other

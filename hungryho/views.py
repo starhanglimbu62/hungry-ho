@@ -227,7 +227,11 @@ def user_login(request):
         else:
             messages.error(request, 'Invalid username or password!')
     
-    return render(request, 'app/login.html')
+    context = {
+        'GOOGLE_CLIENT_ID': settings.GOOGLE_CLIENT_ID,
+        'FACEBOOK_APP_ID': settings.FACEBOOK_APP_ID,
+    }
+    return render(request, 'app/login.html', context)
 
 
 def user_logout(request):

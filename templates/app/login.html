@@ -27,33 +27,64 @@
                    placeholder="Your password">
         </div>
         
-        <div class="flex flex-col md:flex-row gap-3 items-center">
-            <button id="submit-signin" type="submit" class="flex-1 w-full md:w-auto bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-3 rounded-lg transition text-center">
+        <div class="flex gap-3">
+            <button id="submit-signin" type="submit" class="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-3 rounded-lg transition text-center">
                 Sign In
             </button>
-
-            <!-- Google sign-in placeholder - google.accounts.id.renderButton will render into this element -->
-            <div id="google-signin-button" class="w-full md:w-auto" aria-hidden="true"></div>
         </div>
     </form>
+    
+    <!-- OAuth Sign-In Section (GitHub-style) -->
+    <div class="mt-8 pt-6 border-t border-gray-200">
+        <p class="text-center text-gray-600 text-sm font-semibold mb-4">Or sign in with</p>
+        <div class="flex flex-col gap-3">
+            <!-- Google Sign-In Button -->
+            <button id="google-signin-btn" type="button" 
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2 border-2 border-gray-300 hover:border-gray-400 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Sign in with Google
+            </button>
+            
+            <!-- Facebook Sign-In Button -->
+            <button id="facebook-signin-btn" type="button"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2 border-2 border-gray-300 hover:border-gray-400 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                </svg>
+                Sign in with Facebook
+            </button>
+        </div>
+    </div>
     
     <div class="mt-6 text-center text-gray-600">
         Don't have an account? 
         <a href="{% url 'register' %}" class="text-green-600 hover:text-green-700 font-bold">Sign Up</a>
     </div>
 </div>
+
 <!-- Google Identity Services for web sign-in -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script>
-    // Replace with your Google OAuth client ID in production
-    const GOOGLE_CLIENT_ID = '{{ GOOGLE_CLIENT_ID|default:"YOUR_GOOGLE_CLIENT_ID" }}';
 
+<!-- Facebook SDK -->
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+
+<script>
+    // CSRF token helper
     function getCookie(name) {
         const value = `; ${document.cookie}`;
         const parts = value.split(`; ${name}=`);
         if (parts.length === 2) return parts.pop().split(';').shift();
     }
 
+    const GOOGLE_CLIENT_ID = '{{ GOOGLE_CLIENT_ID|default:"" }}';
+    const FACEBOOK_APP_ID = '{{ FACEBOOK_APP_ID|default:"" }}';
+
+    // ===== GOOGLE SIGN-IN =====
     async function onGoogleCredential(response) {
         const id_token = response.credential;
         const csrftoken = getCookie('csrftoken');
@@ -75,12 +106,12 @@
                 return;
             }
 
-            // Persist the token for SPA or API usage
+            // Persist the token
             if (data && data.token) {
                 try { localStorage.setItem('hh_token', data.token); } catch (e) { console.warn('localStorage error', e); }
             }
 
-            // If user info is returned, navigate appropriately
+            // Redirect based on onboarding status
             if (data && data.user) {
                 if (data.user.is_setup_complete) {
                     window.location = '/';
@@ -90,64 +121,111 @@
                 return;
             }
 
-            // Fallback: if token was returned but no user payload, go to onboarding to finish setup
             if (data && data.token) {
                 window.location = '/onboard/';
                 return;
             }
 
-            alert('Google sign-in returned unexpected response: ' + JSON.stringify(data));
+            alert('Google sign-in returned unexpected response');
         } catch (err) {
             console.error('Google sign-in error', err);
             alert('Google sign-in error: ' + err);
         }
     }
 
-        window.onload = function() {
-        if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID') {
+    // Initialize Google Sign-In
+    function initGoogleSignIn() {
+        if (GOOGLE_CLIENT_ID) {
             google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
-            // Render the Google button beside the Sign In button
-            const container = document.getElementById('google-signin-button');
-            if (container) {
-                // Render a compact button on wider screens and a full-width button on mobile
-                google.accounts.id.renderButton(container, { theme: 'outline', size: 'large' });
-                // Ensure container gets consistent sizing for mobile
-                container.classList.add('inline-block');
-            } else {
+            document.getElementById('google-signin-btn').addEventListener('click', function() {
                 google.accounts.id.renderButton(document.body, { theme: 'outline', size: 'large' });
+                google.accounts.id.prompt();
+            });
+        } else {
+            document.getElementById('google-signin-btn').addEventListener('click', function() {
+                alert('Google Sign-In is not configured. Set GOOGLE_CLIENT_ID in environment.');
+            });
+        }
+    }
+
+    // ===== FACEBOOK SIGN-IN =====
+    async function onFacebookLogin(response) {
+        if (response.authResponse) {
+            const access_token = response.authResponse.accessToken;
+            const csrftoken = getCookie('csrftoken');
+            try {
+                const r = await fetch('/api/auth/facebook/', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken || ''
+                    },
+                    body: JSON.stringify({ access_token })
+                });
+
+                const data = await r.json();
+                if (!r.ok) {
+                    const msg = data && data.error ? data.error : 'Unknown error';
+                    alert('Facebook sign-in failed: ' + msg);
+                    return;
+                }
+
+                // Persist the token
+                if (data && data.token) {
+                    try { localStorage.setItem('hh_token', data.token); } catch (e) { console.warn('localStorage error', e); }
+                }
+
+                // Redirect based on onboarding status
+                if (data && data.user) {
+                    if (data.user.is_setup_complete) {
+                        window.location = '/';
+                    } else {
+                        window.location = '/onboard/';
+                    }
+                    return;
+                }
+
+                if (data && data.token) {
+                    window.location = '/onboard/';
+                    return;
+                }
+
+                alert('Facebook sign-in returned unexpected response');
+            } catch (err) {
+                console.error('Facebook sign-in error', err);
+                alert('Facebook sign-in error: ' + err);
             }
         } else {
-            // Render a basic informational button
-            const container = document.getElementById('google-signin-button');
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = 'Sign in with Google';
-            btn.className = 'w-full md:w-auto px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition';
-            btn.onclick = () => alert('Set GOOGLE_CLIENT_ID in template context to enable Google Sign-In');
-            if (container) container.appendChild(btn);
-            else document.body.appendChild(btn);
+            alert('Facebook login failed');
         }
     }
+
+    // Initialize Facebook SDK and button
+    function initFacebookSignIn() {
+        if (FACEBOOK_APP_ID) {
+            FB.init({
+                appId: FACEBOOK_APP_ID,
+                xfbml: true,
+                version: 'v18.0'
+            });
+            document.getElementById('facebook-signin-btn').addEventListener('click', function() {
+                FB.login(onFacebookLogin, { scope: 'public_profile,email' });
+            });
+        } else {
+            document.getElementById('facebook-signin-btn').addEventListener('click', function() {
+                alert('Facebook Sign-In is not configured. Set FACEBOOK_APP_ID in environment.');
+            });
+        }
+    }
+
+    // Initialize on page load
+    window.addEventListener('load', function() {
+        initGoogleSignIn();
+        initFacebookSignIn();
+    });
 </script>
-<script>
-    // Improve client handling of the returned token/user to persist auth client-side
-    function saveAuthToken(token) {
-        try {
-            localStorage.setItem('hh_token', token);
-        } catch (e) {
-            console.warn('Could not persist token to localStorage', e);
-        }
-    }
-
-    // Wrap original onGoogleCredential to store token (if provided) and redirect appropriately
-    const _origOnGoogle = window.onGoogleCredential || null;
-    function onGoogleCredential(response) {
-        // call original if defined
-        try { if (typeof _origOnGoogle === 'function') _origOnGoogle(response); } catch (e) { /* ignore */ }
-
-        // The template-level handler will do the fetch and return token/user payload.
-        // We don't need to duplicate logic here — but we ensure we persist token if response already passed back.
-        // No-op here: the main handler will store token and redirect.
+{% endblock %}
     }
 </script>
 {% endblock %}

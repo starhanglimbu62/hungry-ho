@@ -15,7 +15,7 @@ from recipes.api import RecipeViewSet
 from nutrition.api import MealPlanViewSet, MealPlanDayViewSet, MealViewSet
 from nutrition_tracker.api import DailyLogViewSet, FoodLogViewSet, ProgressPhotoViewSet, MeasurementViewSet
 from users.api import UserProfileViewSet
-from users.api import EmailConfirmAPIView, GoogleSignInAPIView, RegisterAPIView
+from users.api import EmailConfirmAPIView, GoogleSignInAPIView, FacebookSignInAPIView, RegisterAPIView
 
 router = routers.DefaultRouter()
 router.register(r'users', UserProfileViewSet, basename='user-profile')
@@ -78,9 +78,10 @@ urlpatterns = [
     path('dashboard/', user_dashboard, name='user_dashboard'),
     # API router
     path('api/', include(router.urls)),
-    # Auth helpers: email confirmation and Google sign-in
+    # Auth helpers: email confirmation and OAuth sign-in
     path('api/auth/confirm-email/', EmailConfirmAPIView.as_view(), name='api-confirm-email'),
     path('api/auth/google/', GoogleSignInAPIView.as_view(), name='api-google-signin'),
+    path('api/auth/facebook/', FacebookSignInAPIView.as_view(), name='api-facebook-signin'),
     path('api/auth/register/', RegisterAPIView.as_view(), name='api-register'),
 ]
 
