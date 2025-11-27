@@ -11,6 +11,7 @@ celery==5.5.3
 djangorestframework-simplejwt==5.5.1
 requests==2.31.0
 Pillow==12.0.0
+python-dotenv==1.0.0
 # psycopg2-binary removed for development environment here (uses default SQLite)
 # If you use PostgreSQL in production, restore psycopg2-binary and ensure libpq-dev is available.
 drf-spectacular==0.26.5

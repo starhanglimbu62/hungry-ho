@@ -9,8 +9,11 @@ class LocalRecipesViewsTest(TestCase):
         # Ensure home index works using the local dataset
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-        # Local dataset sample contains Uttapam etc.
-        self.assertContains(response, 'Uttapam')
+        # Home page displays a random sample of recipes - check for any recipe content
+        # Check that the page contains recipe-related content
+        self.assertContains(response, 'Featured Recipes')
+        # Since homepage uses random.sample(), just verify page structure exists
+        self.assertContains(response, 'View Recipe')
 
     def test_view_meal_renders_details(self):
         # Use one of the sample ids present in data/local_recipes.json

@@ -2,6 +2,14 @@ from pathlib import Path
 import os
 from datetime import timedelta
 
+# Load environment variables from .env file
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent.parent / '.env')
+except ImportError:
+    # dotenv not installed; environment variables should be set manually
+    pass
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-^z0x_#n213gz1yy@g76q*b=j*ua-xmm&rng2f0do2u9kck+de0'
