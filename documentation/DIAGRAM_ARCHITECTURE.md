@@ -14,8 +14,8 @@ graph TB
         DB["SQLite Database"]
     end
 
-    subgraph External["External Services"]
-        MEAL["TheMealDB API"]
+    subgraph External["External Services / Data"]
+        MEAL["Local recipe dataset (data/local_recipes.json)"]
     end
 
     WEB -->|HTTP/HTTPS| VIEWS
@@ -23,7 +23,7 @@ graph TB
     PWA -->|Offline First| VIEWS
     VIEWS -->|Query/Store| DB
     VIEWS -->|Get/Set| CACHE
-    VIEWS -->|API Calls| MEAL
+    VIEWS -->|Read| MEAL
     CACHE -->|Cache Hit| VIEWS
     DB -->|Retrieve| VIEWS
 ```

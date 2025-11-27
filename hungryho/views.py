@@ -1,4 +1,19 @@
 # hungryho/views.py - Main app views
+"""Core website views for the Hungry Ho project.
+
+This module serves a thin layer of HTTP views (Django templates) that read
+recipes from the on-disk local dataset (``data/local_recipes.json``) and
+provide pages such as the homepage and recipe detail view.
+
+Notes for developers:
+- Reading the on-disk JSON can be an I/O hotspot for high request rates; to
+    mitigate this we cache the parsed `meals` array in Django's cache system for
+    a short TTL. The cache layer keeps requests fast while still allowing
+    developers to update the JSON on disk during development.
+- The view functions aim to be small and template-driven — keep logic out of
+    templates and prefer helper functions below.
+"""
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -18,104 +33,86 @@ from users.serializers import UserSerializer
 from users.utils import send_confirmation_email
 from users.api import RecalculateMacrosHelper
 import json
-import requests
 from django.core.cache import cache
+import logging
+
+LOG = logging.getLogger(__name__)
 from django.http import JsonResponse
 
 # ==================== HOME ====================
-def get_meals_from_api(search_query=None):
-    """Fetch meals from TheMealDB API (free) or from a local data file when available.
+def get_meals_from_api(search_query: str | None = None):
+    """Fetch meals from the local dataset (`data/local_recipes.json`).
 
-    The app supports a `data/local_recipes.json` file with a structure similar to
-    TheMealDB's `meals` array (each object with `idMeal`, `strMeal`, `strInstructions`, etc.).
-    If the local file exists, it will be used as the canonical source and will avoid
-    network calls.
+    The app supports a local JSON file at `data/local_recipes.json` containing a
+    `meals` array (objects should include `idMeal`, `strMeal`, `strInstructions`, etc.).
+    When present, the local file is used and avoids any external network calls.
     """
-    # prefer local dataset if present
+    # prefer local dataset if present; cache parsed contents for a short period
+    # to reduce repeated disk reads when traffic is high
     local_path = 'data/local_recipes.json'
+    cache_key = 'local_recipes_meals_v1'
+
+    cached = cache.get(cache_key)
+    if cached is None:
+        try:
+            with open(local_path, 'r', encoding='utf-8') as f:
+                payload = json.load(f)
+                meals = payload.get('meals', [])
+            # short TTL is intentional: development updates to the file will be
+            # picked up quickly and traffic will still get a small read-time win.
+            cache.set(cache_key, meals, timeout=300)
+        except FileNotFoundError:
+            LOG.debug('Local recipes file not found: %s', local_path)
+            meals = []
+    else:
+        meals = cached
     try:
         with open(local_path, 'r', encoding='utf-8') as f:
             payload = json.load(f)
             meals = payload.get('meals', [])
             if search_query:
-                # simple case-insensitive substring match on `strMeal` or `strTags`
+                # simple case-insensitive substring match on `strMeal` or `strTags`.
+                # This is intentionally straightforward so template searches behave as
+                # expected — more advanced search (full-text) can be introduced later.
                 q = search_query.lower()
                 results = [m for m in meals if q in (m.get('strMeal') or '').lower() or q in (m.get('strTags') or '').lower()]
                 return results
-            return meals
+    return meals
     except FileNotFoundError:
-        # fall back to regular TheMealDB behaviour
-        pass
-    try:
-        # Try to get cached meals first
-        cache_key = f"meals_{search_query or 'all'}"
-        cached_meals = cache.get(cache_key)
-        if cached_meals:
-            return cached_meals
-        
-        if search_query:
-            url = f"https://www.themealdb.com/api/json/v1/1/search.php?s={search_query}"
-        else:
-            # Get random meals
-            url = "https://www.themealdb.com/api/json/v1/1/random.php"
-        
-        response = requests.get(url, timeout=5)
-        if response.status_code == 200:
-            data = response.json()
-            meals = data.get('meals', [])
-            
-            # Cache for 1 hour
-            cache.set(cache_key, meals, 3600)
-            return meals
-    except Exception as e:
-        print(f"Error fetching meals: {e}")
-    
-    return []
+        # Local dataset not present — return empty set and let caller handle
+        print(f"Local recipes file not found: {local_path}")
+        return []
 
-def get_meal_details(meal_id):
-    """Get full meal details from TheMealDB API"""
+def get_meal_details(meal_id: str | int):
+    """Return a single recipe dict by id from the local dataset.
+
+    The function first checks the in-memory cache we maintain for the dataset
+    (to avoid repeated file reads). It returns ``None`` if no matching meal
+    is found.
+    """
     # Prefer local dataset if present
     local_path = 'data/local_recipes.json'
-    try:
-        with open(local_path, 'r', encoding='utf-8') as f:
-            payload = json.load(f)
-            for m in payload.get('meals', []):
-                if m.get('idMeal') == str(meal_id):
-                    # return a shallow copy to match previous shape
-                    return m
-    except FileNotFoundError:
-        pass
+    # Attempt to use the cached JSON if available (faster) then fall back to
+    # reading the file directly as a last resort.
+    cache_key = 'local_recipes_meals_v1'
+    meals = cache.get(cache_key)
+    if meals is None:
+        try:
+            with open(local_path, 'r', encoding='utf-8') as f:
+                payload = json.load(f)
+                meals = payload.get('meals', [])
+            cache.set(cache_key, meals, timeout=300)
+        except FileNotFoundError:
+            LOG.debug('Meal lookup failed: local dataset missing: %s', local_path)
+            return None
 
-    try:
-        cache_key = f"meal_detail_{meal_id}"
-        cached_meal = cache.get(cache_key)
-        if cached_meal:
-            return cached_meal
-        
-        url = f"https://www.themealdb.com/api/json/v1/1/lookup.php?i={meal_id}"
-        response = requests.get(url, timeout=5)
-        
-        if response.status_code == 200:
-            data = response.json()
-            if data.get('meals'):
-                meal = data['meals'][0]
-                # Extract ingredients and measures
-                ingredients = []
-                for i in range(1, 21):
-                    ingredient = meal.get(f'strIngredient{i}', '').strip()
-                    measure = meal.get(f'strMeasure{i}', '').strip()
-                    if ingredient:
-                        ingredients.append({
-                            'name': ingredient,
-                            'measure': measure
-                        })
-                
-                meal['ingredients'] = ingredients
-                cache.set(cache_key, meal, 3600)
-                return meal
-    except Exception as e:
-        print(f"Error fetching meal details: {e}")
-    
+    for m in meals:
+        if m.get('idMeal') == str(meal_id):
+            # return a shallow copy for safety (caller may mutate)
+            return dict(m)
+
+    # If we get here, meal not found in local dataset — return None
+    print(f"Meal id {meal_id} not found in local dataset: {local_path}")
     return None
 
 def index(request):
@@ -125,21 +122,13 @@ def index(request):
     # Get search query
     search_query = request.GET.get('search', '').strip()
     
-    # Fetch meals from API
-    if search_query:
-        meals = get_meals_from_api(search_query)
-    else:
-        # Get a few random meals for dashboard
-        meals = []
-        for _ in range(3):
-            try:
-                response = requests.get("https://www.themealdb.com/api/json/v1/1/random.php", timeout=5)
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get('meals'):
-                        meals.extend(data['meals'])
-            except:
-                pass
+    # Fetch meals from local dataset (prefer). If search_query present, filtered results returned.
+    meals = get_meals_from_api(search_query)
+    if not search_query and meals:
+        # pick up to 3 random meals to display on the dashboard
+        import random
+        if len(meals) > 3:
+            meals = random.sample(meals, 3)
     
     context['meals'] = meals
     context['search_query'] = search_query

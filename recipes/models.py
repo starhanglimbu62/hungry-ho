@@ -33,6 +33,8 @@ class Recipe(models.Model):
     seasonal_availability = models.JSONField(default=list)
     festival_association = models.JSONField(default=list)
     occasions = models.JSONField(default=list)
+    # Mood/emotion category for recipe suggestions (e.g., "Happy", "Comforting")
+    mood_category = models.CharField(max_length=100, blank=True, default='')
 
     # Recipe details
     description = models.TextField(blank=True)

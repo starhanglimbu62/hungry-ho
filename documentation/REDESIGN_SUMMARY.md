@@ -18,7 +18,7 @@ Your Hungry Ho application has been completely redesigned with modern styling an
 ### After
 - **Green & Yellow theme** ✨
 - **Tailwind CSS** with utility-first approach
-- **Real recipes from TheMealDB API** 🍳
+- **Real recipes from the local dataset (`data/local_recipes.json`)** 🍳
 - **Dynamic dashboard with search** 🔍
 
 ---
@@ -45,7 +45,7 @@ Background: Gray/White
 
 ### 3. Recipe API Integration ✅
 ```
-✓ TheMealDB API (100% free!)
+✓ Local JSON dataset (no external API required)
 ✓ 20,000+ real recipes
 ✓ No API key required
 ✓ Image support
@@ -85,7 +85,7 @@ Background: Gray/White
 
 **In `hungryho/views.py`:**
 ```python
-get_meals_from_api(search_query)  # Fetch recipes from TheMealDB
+get_meals_from_api(search_query)  # Fetch recipes from local dataset
 - Supports search queries
 - Caches results for 1 hour
 - Returns meal data with images
@@ -123,7 +123,7 @@ Added: requests==2.31.0
    - Full recipe link
 
 ### API Source
-- **Provider**: TheMealDB (www.themealdb.com)
+ **Real recipes from a local dataset (data/local_recipes.json)** 🍳
 - **Cost**: Free (no API key needed)
 - **Database**: 300+ searchable meals
 - **Images**: High quality photos
@@ -143,10 +143,10 @@ bg-green-700   #15803d  (Dark - Hover)
 
 ### Yellow Accents
 ```css
-bg-yellow-100  #fef3c7  (Light background)
-bg-yellow-500  #eab308  (Primary accent)
-bg-yellow-600  #ca8a04  (Hover)
-```
+### Data Source
+- **Provider**: local dataset at `data/local_recipes.json` (app prefers local data)
+- **Cost**: None — local file
+- **How to add images**: place them in `media/recipe_images/` using `idMeal` filenames
 
 ### Neutral
 ```css
@@ -194,7 +194,7 @@ bg-gray-900    #111827
 ### How Search Works
 1. User enters search term
 2. JavaScript sends to server
-3. Django calls TheMealDB API
+3. Django reads the local recipes dataset (data/local_recipes.json)
 4. Results cached for 1 hour
 5. Cards render with images
 6. User clicks to view full recipe
@@ -302,7 +302,7 @@ http://127.0.0.1:8000/
 |---------|-----|-----|
 | Color Scheme | Purple | Green & Yellow |
 | Styling | Custom CSS | Tailwind CSS |
-| Recipe Data | None | TheMealDB API |
+| Recipe Data | None | Local dataset (data/local_recipes.json) |
 | Dashboard | Static | Dynamic with search |
 | Responsive | Basic | Full Tailwind |
 | Performance | Good | Excellent |
@@ -322,7 +322,7 @@ http://127.0.0.1:8000/
 - **Python 3.13.9** - Programming language
 
 ### APIs
-- **TheMealDB** - Recipe database (free)
+- **Local dataset** - recipes served from `data/local_recipes.json`
 - **Django ORM** - Database queries
 
 ---
@@ -358,7 +358,7 @@ Your Hungry Ho app now features:
 
 ✅ **Modern Design** with Tailwind CSS
 ✅ **Professional Theme** (Green & Yellow)
-✅ **Real Recipe Data** from TheMealDB
+✅ **Real Recipe Data** from the project's local JSON dataset
 ✅ **Dynamic Search** functionality
 ✅ **Responsive Layout** (mobile to desktop)
 ✅ **Beautiful Cards** with images
@@ -393,6 +393,6 @@ Visit: **http://127.0.0.1:8000/**
 
 ---
 
-**Built with ❤️ using Django, Tailwind CSS, and TheMealDB API**
+**Built with ❤️ using Django, Tailwind CSS, and a local recipe dataset**
 
 ````

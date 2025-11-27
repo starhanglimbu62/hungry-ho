@@ -30,7 +30,7 @@ BEGIN
 END
 ```
 
-### 1.2 Recipe Search from TheMealDB API
+### 1.2 Recipe Search (local dataset)
 
 ```
 ALGORITHM: SearchRecipesFromAPI(search_query)
@@ -47,7 +47,7 @@ BEGIN
     END IF
     
     // Fetch from API
-    url = "https://www.themealdb.com/api/json/v1/1/search.php?s=" + search_query
+    # the server now searches the local file `data/local_recipes.json` for matching `strMeal` or `strTags`
     response = HTTP.GET(url, timeout=5)
     
     IF response.status_code == 200 THEN
@@ -83,7 +83,7 @@ BEGIN
     END IF
     
     // Fetch from API
-    url = "https://www.themealdb.com/api/json/v1/1/lookup.php?i=" + meal_id
+    # the server looks up `idMeal` in `data/local_recipes.json` and returns the recipe object
     response = HTTP.GET(url, timeout=5)
     
     IF response.status_code == 200 AND response.meals IS NOT EMPTY THEN

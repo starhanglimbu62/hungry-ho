@@ -10,7 +10,7 @@ Your app now **displays full recipes ON YOUR WEBSITE** instead of linking to ext
 
 ### 1. New Recipe Detail View
 - **File**: `hungryho/views.py`
-- **Function**: `get_meal_details()` - Fetches full recipe from TheMealDB
+**Function**: `get_meal_details()` - Fetches full recipe from local dataset (`data/local_recipes.json`) when present
 - **Function**: `view_meal()` - Displays recipe with all details
 
 ### 2. New Recipe Template
@@ -92,9 +92,9 @@ Your app now **displays full recipes ON YOUR WEBSITE** instead of linking to ext
 
 ```python
 def get_meal_details(meal_id):
-    """Get full meal details from TheMealDB API"""
+   """Get full meal details from the local dataset (`data/local_recipes.json`)"""
     # 1. Check cache first
-    # 2. Make API request to TheMealDB
+   # 2. Attempt to find meal in the local dataset (`data/local_recipes.json`) — no external API call is made by default
     # 3. Extract ingredients (up to 20)
     # 4. Cache for 1 hour
     # 5. Return complete meal object
@@ -135,7 +135,7 @@ def view_meal(request, meal_id):
 
 - **Caching**: Each recipe cached for 1 hour (saves API calls)
 - **Load Time**: ~1-2 seconds (first load), ~100ms (cached)
-- **Images**: Loaded from TheMealDB CDN
+**Images**: Prefer images from `media/recipe_images/` referenced by `strMealThumb` in the local dataset
 - **Print Friendly**: Optimized CSS for printing
 
 ---
@@ -219,7 +219,7 @@ Go to home page, search for:
 
 ## ✅ Summary
 
-**Before**: Recipe links went to external TheMealDB site
+**Before**: Recipe links went to external recipe pages (previously TheMealDB)
 **Now**: Full recipes display on your website with beautiful design
 
 ### Benefits

@@ -19,7 +19,7 @@ sequenceDiagram
     User->>ExpoApp: Enter search query
     ExpoApp->>APIService: searchRecipes()
     APIService->>Django: HTTP request
-    Django->>Django: Query TheMealDB
+    Django->>LocalRecipes: Query local recipes dataset (data/local_recipes.json)
     Django-->>APIService: JSON response
     APIService-->>ExpoApp: Parsed recipes
     ExpoApp-->>User: Display results

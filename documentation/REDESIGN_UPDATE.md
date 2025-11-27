@@ -11,7 +11,7 @@ Your Hungry Ho dashboard has been completely redesigned with:
 - ✅ Green & Yellow color theme throughout
 
 ### 2. **Recipe API Integration**
-- ✅ **TheMealDB API** (100% free - no API key needed!)
+ - ✅ **Local dataset**: by default recipes are served from `data/local_recipes.json` (no external API required)
 - ✅ Real recipes from 20,000+ meals database
 - ✅ Search functionality with live results
 - ✅ Beautiful recipe cards with images
@@ -64,7 +64,7 @@ Gray:          #f3f4f6 (Tailwind gray-100)
 
 ## 🍳 Recipe Integration
 
-### API Used: **TheMealDB**
+### API / Data Source: **Local dataset (data/local_recipes.json)**
 - **Completely Free** (no API key required)
 - **20,000+ Recipes** from around the world
 - **Real Images** for every meal
@@ -75,7 +75,7 @@ Gray:          #f3f4f6 (Tailwind gray-100)
 1. **Dashboard Home (`/`)**
    - Shows 3 random featured recipes
    - Search bar to find recipes
-   - Real data from TheMealDB API
+   - Real data from a local JSON dataset (see `data/local_recipes.json`)
 
 2. **Search Functionality**
    - Search by ingredient name (e.g., "Pasta", "Chicken")
@@ -126,7 +126,7 @@ http://127.0.0.1:8000/
 
 2. **View Recipe Details**
    - Click "View Recipe →" on any card
-   - Opens TheMealDB website with full recipe
+   - Opens the full recipe record from the local dataset (or local viewer)
 
 3. **Create Account**
    - Sign up with username, email, password
@@ -207,7 +207,7 @@ transition              (Smooth animation)
 
 ### Function: `get_meals_from_api(search_query)`
 ```python
-# Searches TheMealDB for meals
+# Searches local recipes dataset for meals
 # Returns: List of meal dictionaries
 # Caches results for 1 hour
 # Free API - no authentication needed
@@ -226,8 +226,8 @@ transition              (Smooth animation)
 ```
 
 ### API Endpoints
-- **Search by name**: `https://www.themealdb.com/api/json/v1/1/search.php?s={meal}`
-- **Random meal**: `https://www.themealdb.com/api/json/v1/1/random.php`
+ - **Search**: Handled by `hungryho/views.get_meals_from_api()` which queries `data/local_recipes.json`.
+ - **Random meal**: data selection is performed by the server when sampling featured items from local data.
 
 ---
 
@@ -290,7 +290,7 @@ The dashboard now shows:
 
 ## 🔐 Security Notes
 
-### TheMealDB API
+### Local dataset
 - Public API (no authentication needed)
 - No sensitive data transmitted
 - Free tier unlimited requests
@@ -305,10 +305,10 @@ The dashboard now shows:
 
 ## 🐛 Known Limitations
 
-1. **Recipe Source**: Only TheMealDB recipes available
-2. **No Authentication**: TheMealDB doesn't require it (free API)
+1. **Recipe Source**: Local JSON dataset (`data/local_recipes.json`) — customize by adding recipes
+2. **No Authentication**: Local dataset contains public sample recipes, no external API keys are required
 3. **Search**: Limited to meal names and ingredients
-4. **Images**: Depends on TheMealDB availability
+4. **Images**: Prefer images placed in `media/recipe_images/` and referenced by `strMealThumb` in the local JSON
 
 ---
 
@@ -364,7 +364,7 @@ To complete the redesign:
 - SQLite database
 
 **APIs:**
-- TheMealDB (Recipe data)
+- Local dataset (data/local_recipes.json)
 - Django ORM (Local data)
 
 **Styling:**
@@ -394,7 +394,7 @@ Your Hungry Ho app has been completely redesigned with:
 
 - ✅ Modern Tailwind CSS styling
 - ✅ Green and yellow color theme
-- ✅ Real recipe API integration (TheMealDB)
+- ✅ Local recipe data integration (data/local_recipes.json)
 - ✅ Beautiful responsive dashboard
 - ✅ Professional UI/UX
 - ✅ Fast performance with caching
@@ -406,8 +406,8 @@ Your Hungry Ho app has been completely redesigned with:
 
 ## 📞 API Credits
 
-**TheMealDB**
-- Website: www.themealdb.com
+**Data Source**
+- Local recipes file: `data/local_recipes.json` (preferred)
 - Free API: Yes
 - Meals: 300+ (searchable)
 - License: Free to use

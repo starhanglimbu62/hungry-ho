@@ -14,7 +14,7 @@ Hungry Ho is a full-stack application designed to help users discover, save, and
 - Backend: Django 5.2 + Django REST Framework
 - Frontend: Tailwind CSS
 - Database: SQLite (development)
-- Recipe Data: TheMealDB (free, no API key required)
+ - Recipe Data: local dataset at `data/local_recipes.json` (app prefers local data now)
 
 ## Features
 
@@ -24,6 +24,29 @@ Hungry Ho is a full-stack application designed to help users discover, save, and
 - **PWA Support**: Install as a standalone app on supported devices with offline-first service worker
 -- **Web & PWA**: Primary targets — responsive web UI and installable PWA
 - **User Features**: Authentication, dietary preferences, pantry tracking, meal planning, and emotion logging
+
+### Managing Recipe Images
+
+Recipes reference `strMealThumb` which can be local (`/media/recipe_images/<id>.jpg`) or a remote URL.
+
+To automatically download remote images and update the project's dataset, use the provided CLI tool:
+
+```sh
+# dry-run (shows what would be done)
+python scripts/fetch_recipe_images.py --dry-run
+
+# fetch remote images and update data/local_recipes.json
+python scripts/fetch_recipe_images.py
+
+# optionally try TheMealDB search to discover images for recipes without a remote thumb
+python scripts/fetch_recipe_images.py --try-themealdb
+```
+
+You can also use the Django management command to import a new dataset and fetch images during import:
+
+```sh
+python manage.py import_local_recipes path/to/myrecipes.json --fetch-images
+```
 
 ## Installation & Setup
 
@@ -248,15 +271,8 @@ This project maintains a backup branch `backup-recovered` if you need to referen
 
 ### Server Connection Issues (Mobile)
 
-- Verify Django server is running and accessible on your machine
-- Check firewall settings allow incoming connections on port 8000
-- For physical devices, ensure they're on the same network
-- Try using the LAN IP address instead of localhost
 
 ### Recipe Data Not Loading
-
-- Verify internet connection (recipes are fetched from TheMealDB)
-- Check browser console for API errors
 - The API has rate limits; wait a few seconds and try again
 
 ## Contributing

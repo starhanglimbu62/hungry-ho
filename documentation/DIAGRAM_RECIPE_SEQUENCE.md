@@ -6,14 +6,14 @@ sequenceDiagram
     participant Browser
     participant Django as Django Backend
     participant Cache as Cache Layer
-    participant TheMealDB as TheMealDB API
+    participant LocalRecipes as Local dataset (data/local_recipes.json)
 
     User->>Browser: Opens Hungry Ho
     Browser->>Django: GET /
     Django->>Cache: Check cached recipes
     alt Cache empty
-        Django->>TheMealDB: Fetch random meals
-        TheMealDB-->>Django: Meal data JSON
+        Django->>LocalRecipes: Read random meals from local dataset
+        LocalRecipes-->>Django: Meal data JSON
         Django->>Cache: Store meals (3600s TTL)
     else Cache hit
         Cache-->>Django: Return cached meals
@@ -25,8 +25,8 @@ sequenceDiagram
     Browser->>Django: GET /recipes/meal/<id>/
     Django->>Cache: Check meal details
     alt Not cached
-        Django->>TheMealDB: Lookup meal details
-        TheMealDB-->>Django: Full meal data
+        Django->>LocalRecipes: Lookup meal details by id
+        LocalRecipes-->>Django: Full meal data
         Django->>Django: Parse ingredients
         Django->>Cache: Cache meal (3600s TTL)
     end
