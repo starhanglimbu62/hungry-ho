@@ -24,7 +24,28 @@ from django.http import JsonResponse
 
 # ==================== HOME ====================
 def get_meals_from_api(search_query=None):
-    """Fetch meals from TheMealDB API (free)"""
+    """Fetch meals from TheMealDB API (free) or from a local data file when available.
+
+    The app supports a `data/local_recipes.json` file with a structure similar to
+    TheMealDB's `meals` array (each object with `idMeal`, `strMeal`, `strInstructions`, etc.).
+    If the local file exists, it will be used as the canonical source and will avoid
+    network calls.
+    """
+    # prefer local dataset if present
+    local_path = 'data/local_recipes.json'
+    try:
+        with open(local_path, 'r', encoding='utf-8') as f:
+            payload = json.load(f)
+            meals = payload.get('meals', [])
+            if search_query:
+                # simple case-insensitive substring match on `strMeal` or `strTags`
+                q = search_query.lower()
+                results = [m for m in meals if q in (m.get('strMeal') or '').lower() or q in (m.get('strTags') or '').lower()]
+                return results
+            return meals
+    except FileNotFoundError:
+        # fall back to regular TheMealDB behaviour
+        pass
     try:
         # Try to get cached meals first
         cache_key = f"meals_{search_query or 'all'}"
@@ -53,6 +74,18 @@ def get_meals_from_api(search_query=None):
 
 def get_meal_details(meal_id):
     """Get full meal details from TheMealDB API"""
+    # Prefer local dataset if present
+    local_path = 'data/local_recipes.json'
+    try:
+        with open(local_path, 'r', encoding='utf-8') as f:
+            payload = json.load(f)
+            for m in payload.get('meals', []):
+                if m.get('idMeal') == str(meal_id):
+                    # return a shallow copy to match previous shape
+                    return m
+    except FileNotFoundError:
+        pass
+
     try:
         cache_key = f"meal_detail_{meal_id}"
         cached_meal = cache.get(cache_key)
