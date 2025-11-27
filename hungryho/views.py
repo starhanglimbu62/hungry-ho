@@ -20,6 +20,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 from django.utils import timezone
+from django.conf import settings
 from emotions.models import EmotionLog
 from recipes.models import Recipe
 try:
