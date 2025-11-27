@@ -424,8 +424,7 @@ def add_pantry_item(request):
         expiry = request.POST.get('expiry', None)
         
         ingredient, created = Ingredient.objects.get_or_create(
-            name_english=ingredient_name,
-            defaults={'nutrition_data': {}}
+            name_english=ingredient_name
         )
         
         PantryItem.objects.create(

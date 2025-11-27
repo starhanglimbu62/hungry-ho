@@ -1,6 +1,6 @@
 from django.test import TestCase, Client
 from django.contrib.auth import get_user_model
-from pantry.models import Ingredient, UserPantry
+from pantry.models import Ingredient, PantryItem
 
 User = get_user_model()
 
@@ -19,4 +19,3 @@ class PantryApiTest(TestCase):
         resp = self.client.post('/api/v1/pantry/', {'ingredient': self.ing.id, 'quantity': 2}, content_type='application/json')
         # Endpoint expects serializer; depending on implementation this may return 201 or 400; check for not-500
         self.assertNotEqual(resp.status_code, 500)
-*** End Patch
