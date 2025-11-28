@@ -54,3 +54,9 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Ignore archived or removed linux shell scripts (top-level)
+run_app.sh
+quick_start.sh
+manage.sh
+deploy_production.sh
