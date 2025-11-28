@@ -1,0 +1,81 @@
+INFO 2025-11-28 09:36:05,962 autoreload Watching for file changes with StatReloader
+INFO 2025-11-28 09:36:10,358 basehttp "GET / HTTP/1.1" 301 0
+INFO 2025-11-28 09:36:10,966 basehttp code 400, message Bad request version ('úú\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x06\x93')
+ERROR 2025-11-28 09:36:10,967 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:36:10,969 basehttp code 400, message Bad request version ('ÚÚ\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x063úú\x00\x00\x00\x12\x00\x00\x00')
+ERROR 2025-11-28 09:36:10,969 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:36:22,803 basehttp code 400, message Bad request version ('Ì\x90&Ï@þÜ')
+ERROR 2025-11-28 09:36:22,804 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:36:22,806 basehttp code 400, message Bad HTTP/0.9 request type ('\x16\x03\x01\x07\x00\x01\x00\x06ü\x03\x03Bõ')
+ERROR 2025-11-28 09:36:22,806 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:04,513 autoreload Watching for file changes with StatReloader
+INFO 2025-11-28 09:37:28,082 autoreload Watching for file changes with StatReloader
+INFO 2025-11-28 09:37:32,855 basehttp code 400, message Bad request version ('\x00\x12\x00\x10\x04\x03\x08\x04\x04\x01\x05\x03\x08\x05\x05\x01\x08\x06\x06\x01ÿ\x01\x00\x01\x00\x00')
+ERROR 2025-11-28 09:37:32,856 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:32,857 basehttp code 400, message Bad request version ('\x00\x02\x01\x00\x00#\x00\x00DÍ\x00\x05\x00\x03\x02h2\x00\x17\x00\x00\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00\x1b\x00\x03\x02\x00\x02\x00')
+ERROR 2025-11-28 09:37:32,857 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:34,702 basehttp code 400, message Bad request version ('LAìÁð\x84\x9a¤\x173\x00w\x19±')
+ERROR 2025-11-28 09:37:34,703 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:34,704 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x06à\x01\x00\x06Ü\x03\x03X¡¹;ì\x82\x11í\x08Ã\x9cÿZ\x89÷S\x00°\x035ñäz~{Ù\x96Â\x7f')
+ERROR 2025-11-28 09:37:34,704 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:35,297 basehttp code 400, message Bad request version ('åÍ¾1rÜÆ\x96/Öz¡Ö')
+ERROR 2025-11-28 09:37:35,297 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:35,299 basehttp code 400, message Bad request version (':_')
+ERROR 2025-11-28 09:37:35,299 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:35,486 basehttp code 400, message Bad request version ('jj\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x06s\x8a\x8a\x00\x00\x00#\x00\x00\x00')
+ERROR 2025-11-28 09:37:35,487 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:37:35,488 basehttp code 400, message Bad request version ('@')
+ERROR 2025-11-28 09:37:35,489 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:43:48,809 autoreload Watching for file changes with StatReloader
+ERROR 2025-11-28 09:44:00,029 log Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/middleware/security.py", line 28, in process_request
+    host = self.redirect_host or request.get_host()
+                                 ~~~~~~~~~~~~~~~~^^
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+WARNING 2025-11-28 09:44:00,037 basehttp "GET / HTTP/1.1" 400 143
+ERROR 2025-11-28 09:44:00,674 log Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/middleware/security.py", line 28, in process_request
+    host = self.redirect_host or request.get_host()
+                                 ~~~~~~~~~~~~~~~~^^
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+WARNING 2025-11-28 09:44:00,678 basehttp "GET /favicon.ico HTTP/1.1" 400 143
+ERROR 2025-11-28 09:44:02,225 log Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/middleware/security.py", line 28, in process_request
+    host = self.redirect_host or request.get_host()
+                                 ~~~~~~~~~~~~~~~~^^
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+WARNING 2025-11-28 09:44:02,227 basehttp "GET / HTTP/1.1" 400 143
+ERROR 2025-11-28 09:44:02,267 log Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/middleware/security.py", line 28, in process_request
+    host = self.redirect_host or request.get_host()
+                                 ~~~~~~~~~~~~~~~~^^
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+WARNING 2025-11-28 09:44:02,270 basehttp "GET /favicon.ico HTTP/1.1" 400 143
