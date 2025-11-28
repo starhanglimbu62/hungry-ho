@@ -79,3 +79,37 @@ Traceback (most recent call last):
     raise DisallowedHost(msg)
 django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
 WARNING 2025-11-28 09:44:02,270 basehttp "GET /favicon.ico HTTP/1.1" 400 143
+INFO 2025-11-28 09:47:06,076 autoreload Watching for file changes with StatReloader
+INFO 2025-11-28 09:47:10,636 basehttp code 400, message Bad request version ('\x00\x02\x01\x00\x00')
+ERROR 2025-11-28 09:47:10,637 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:10,638 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x06À\x01\x00\x06¼\x03\x03ßCÆñ±¸µf×\x1bmE?Ñæê\x9bÝ\x9aÃÅ\x8a\x10§\x1bÑ\x891\x89')
+ERROR 2025-11-28 09:47:10,639 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2025-11-28 09:47:10,716 log Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/middleware/security.py", line 28, in process_request
+    host = self.redirect_host or request.get_host()
+                                 ~~~~~~~~~~~~~~~~^^
+  File "/home/starhang/Downloads/Hungry Ho/hungry-ho/.venv/lib/python3.13/site-packages/django/http/request.py", line 202, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '0.0.0.0:8000'. You may need to add '0.0.0.0' to ALLOWED_HOSTS.
+WARNING 2025-11-28 09:47:10,719 basehttp "GET /favicon.ico HTTP/1.1" 400 143
+INFO 2025-11-28 09:47:12,403 basehttp code 400, message Bad request version ('×ñ»t\x99')
+ERROR 2025-11-28 09:47:12,404 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:12,405 basehttp code 400, message Bad request version ('\x00\x02\x01\x00\x00')
+ERROR 2025-11-28 09:47:12,406 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:12,840 basehttp code 400, message Bad request version ('\x00\x02\x01\x00\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00+\x00\x07\x06JJ\x03\x04\x03\x03\x00\x12\x00\x00\x00')
+ERROR 2025-11-28 09:47:12,840 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:12,842 basehttp code 400, message Bad request version ('yfÛÎ»¥IÛ\x8f')
+ERROR 2025-11-28 09:47:12,842 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:13,015 basehttp code 400, message Bad request version ('\x00\x02\x01\x00\x00')
+ERROR 2025-11-28 09:47:13,016 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:13,018 basehttp code 400, message Bad request version ('\x84¼K+\x90\x12x#¤k\x8f«L\x10\x84pSä\x90\x9ef(PÚ\x8d±\x04')
+ERROR 2025-11-28 09:47:13,018 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:13,161 basehttp code 400, message Bad request version ('c7\x95*¨LàjTï½Te\x01¦e\x11\x11\x05')
+ERROR 2025-11-28 09:47:13,161 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-28 09:47:13,163 basehttp code 400, message Bad request version ('**\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x063**\x00\x00\x003\x04ï\x04í::\x00\x01\x00\x11ì\x04À%\x90Ç')
+ERROR 2025-11-28 09:47:13,163 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
