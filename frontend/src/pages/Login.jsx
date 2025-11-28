@@ -42,8 +42,8 @@ export default function Login({ navigate }) {
             // ignore validation error; token still stored
           }
         }
-        // navigate to onboarding
-        window.location = '/onboard/'
+        // navigate to dashboard
+        window.location = '/dashboard'
       } else {
         alert('Google sign-in failed: ' + JSON.stringify(data))
       }

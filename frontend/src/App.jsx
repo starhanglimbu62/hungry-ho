@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Login from './pages/Login'
 import Onboarding from './pages/Onboarding'
 import Register from './pages/Register'
+import Dashboard from './pages/Dashboard'
 import { checkAuth, logout } from './utils/auth'
 
 export default function App() {
@@ -52,15 +53,11 @@ export default function App() {
     return <Login navigate={navigate} />
   }
 
+  // Authenticated users see dashboard
+  if (authed) {
+    return <Dashboard navigate={navigate} onLogout={handleLogout} />
+  }
+
   // Default to registration page for unauthenticated users
-  return (
-    <div>
-      {authed && (
-        <div style={{ position: 'fixed', right: 12, top: 12 }}>
-          <button onClick={handleLogout}>Logout</button>
-        </div>
-      )}
-      <Register navigate={navigate} />
-    </div>
-  )
+  return <Register navigate={navigate} />
 }
