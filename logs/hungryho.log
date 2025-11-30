@@ -113,3 +113,247 @@ INFO 2025-11-28 09:47:13,161 basehttp code 400, message Bad request version ('c7
 ERROR 2025-11-28 09:47:13,161 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
 INFO 2025-11-28 09:47:13,163 basehttp code 400, message Bad request version ('**\x13\x01\x13\x02\x13\x03Ã€+Ã€/Ã€,Ã€0ÃŒÂ©ÃŒÂ¨Ã€\x13Ã€\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x063**\x00\x00\x003\x04Ã¯\x04Ã­::\x00\x01\x00\x11Ã¬\x04Ã€%\x90Ã‡')
 ERROR 2025-11-28 09:47:13,163 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:38,080 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:08:45,835 basehttp "GET / HTTP/1.1" 301 0
+INFO 2025-11-30 13:08:46,166 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x07\x12\x01\x00\x07\x0e\x03\x03\x8e³\x86®$\x14ª\x14[')
+ERROR 2025-11-30 13:08:46,167 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:46,432 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x06²\x01\x00\x06®\x03\x03%Ý¼\x7fKéÙõ\x16¡¬\x86>Õj_º')
+ERROR 2025-11-30 13:08:46,433 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:46,479 basehttp code 400, message Bad request version ('localhost\x00-\x00\x02\x01\x01\x00')
+ERROR 2025-11-30 13:08:46,480 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:46,766 basehttp code 400, message Bad request version ('\x00Ù\x9c¨d\x07Á\x9aû\x8dü\x00I>«¡ó\x99)_:')
+ERROR 2025-11-30 13:08:46,774 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:49,115 basehttp code 400, message Bad request version ('\x15\x07®\x0eP§P\x93\xadÔ9P')
+ERROR 2025-11-30 13:08:49,116 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:49,116 basehttp code 400, message Bad request version ('u±')
+ERROR 2025-11-30 13:08:49,118 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:49,353 basehttp code 400, message Bad request version ('C\x89qr<f>')
+ERROR 2025-11-30 13:08:49,354 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:49,430 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x06ò\x01\x00\x06î\x03\x03Èø-{ÓÁ\x07\x94=\x04©\x04')
+ERROR 2025-11-30 13:08:49,431 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:49,432 basehttp code 400, message Bad request version ("'K¬vÄç\x16\x0fÜ$,^;©ü\x97|4üõþD«8ÞdÑÃ\x9dWé\x02\x00\x90\x8cVQ4r\x92")
+ERROR 2025-11-30 13:08:49,433 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:08:49,666 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x06²\x01\x00\x06®\x03\x03wElMv"´·fÂ@')
+ERROR 2025-11-30 13:08:49,667 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:31,721 basehttp "GET / HTTP/1.1" 301 0
+INFO 2025-11-30 13:09:31,782 basehttp code 400, message Bad request version ('\x8e²îmY+#¯C\x98ÕÇµy\x9aº\x87=MÞ¾\x9bêÔ')
+ERROR 2025-11-30 13:09:31,832 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:31,903 basehttp code 400, message Bad request version ('`4¬ù')
+ERROR 2025-11-30 13:09:31,911 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,127 basehttp code 400, message Bad request version ('úú\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x06\x93\x8a\x8a\x00\x00DÍ\x00\x05\x00\x03\x02h2\x00#\x00\x00\x00')
+INFO 2025-11-30 13:09:33,127 basehttp code 400, message Bad request version ('~¨¼')
+ERROR 2025-11-30 13:09:33,131 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2025-11-30 13:09:33,128 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,138 basehttp code 400, message Bad request version ('ízk\xad\x11\x14°?\x9a±¢7¶\x95*$\x87y\x0f³Ò\x87+GûUô+\x15¤ê{\x93\x80gAO£\x8alîï\x80')
+ERROR 2025-11-30 13:09:33,139 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,142 basehttp code 400, message Bad request version ('\x00\x12\x00\x10\x04\x03\x08\x04\x04\x01\x05\x03\x08\x05\x05\x01\x08\x06\x06\x01\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00\x17\x00\x00\x00#\x00\x00\x00')
+ERROR 2025-11-30 13:09:33,146 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,654 basehttp code 400, message Bad request version ('I¡\x93x=*\x9c¾ïº³ÀÅ¤I+\x14ð')
+ERROR 2025-11-30 13:09:33,662 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,662 basehttp code 400, message Bad request version ('Ï\x06\x19\x84K\x88\x1avÁw7\x16¡Ð\x89Ìjºc\x8a]°\x83@ÑêV')
+ERROR 2025-11-30 13:09:33,665 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,683 basehttp code 400, message Bad request version ('\x9a\x9a\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x06\x93ZZ\x00\x00\x00+\x00\x07\x06\x8a\x8a\x03\x04\x03\x03\x00\x17\x00\x00\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00\x1b\x00\x03\x02\x00\x02\x00\x12\x00\x00\x003\x04ï\x04í\x1a\x1a\x00\x01\x00\x11ì\x04ÀÌ\x02½càIDf¦')
+ERROR 2025-11-30 13:09:33,689 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,694 basehttp code 400, message Bad request version ('\x02h2\x08http/1.1\x00+\x00\x07\x06ºº\x03\x04\x03\x03\x00#\x00\x00DÍ\x00\x05\x00\x03\x02h2\x00')
+ERROR 2025-11-30 13:09:33,698 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,831 basehttp code 400, message Bad request version ('¿\x86²cH?¬Ç9õ\x93BqÂudÈ')
+ERROR 2025-11-30 13:09:33,835 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,849 basehttp code 400, message Bad request version ('jj\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x06szz\x00\x00\x00')
+ERROR 2025-11-30 13:09:33,861 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,869 basehttp code 400, message Bad request version ('|À')
+ERROR 2025-11-30 13:09:33,878 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:33,891 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x07\x00\x01\x00\x06ü\x03\x03¿6¥FûË\x8aÝE¶\x8c')
+ERROR 2025-11-30 13:09:33,894 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:39,985 basehttp code 400, message Bad request version ('\x92\x93,®Çÿ\x87Ö\x98\x06\x98ú\x9b\x82~ô)j\x1b')
+ERROR 2025-11-30 13:09:39,986 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:39,991 basehttp code 400, message Bad request version ('\x00\x12\x00\x10\x04\x03\x08\x04\x04\x01\x05\x03\x08\x05\x05\x01\x08\x06\x06\x01\x003\x04ï\x04í\x1a\x1a\x00\x01\x00\x11ì\x04ÀZ»5Ã\x872wÔN?Ú\x05²â\x80M5²x³\x97OÙ@¢\x89K\x05¬kd;oB\x00DâçKpK<\x19')
+ERROR 2025-11-30 13:09:39,993 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:09:50,771 autoreload C:\Users\acer\Documents\Hungry Ho\hungry-ho\hungryho\settings.py changed, reloading.
+INFO 2025-11-30 13:09:53,245 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:11:46,261 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:11:47,813 basehttp code 400, message Bad request version ('>ùZû\x97ÅÜ')
+ERROR 2025-11-30 13:11:47,815 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:47,816 basehttp code 400, message Bad request version ('\x00')
+ERROR 2025-11-30 13:11:47,817 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:48,066 basehttp code 400, message Bad request version ('u×\x1324x\x8d\x8ckë\x88¯Ô¥\x06\x82Ê[í\'úüç\x86kÒÖÖ")l>\x00\x90G\x14ù³t')
+ERROR 2025-11-30 13:11:48,068 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:48,133 basehttp code 400, message Bad request version ('l\x8c\x1a\x98@JÕf\x96\x04,?\x18´½@±5è3e\x9a\x86\\C')
+ERROR 2025-11-30 13:11:48,136 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:48,137 basehttp code 400, message Bad request version ('\x02h2\x08http/1.1\x00-\x00\x02\x01\x01\x00')
+ERROR 2025-11-30 13:11:48,142 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:48,387 basehttp code 400, message Bad request version ('\x02h2\x08http/1.1DÍ\x00\x05\x00\x03\x02h2\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00#\x00\x00\x00\x1b\x00\x03\x02\x00\x02\x00')
+ERROR 2025-11-30 13:11:48,390 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:51,572 basehttp code 400, message Bad request version ('ÞÁ&_\x9a\x81\x07\x05\x1b=\x07§Dÿ\x91$è\x00=6S\x9dã@f£\x89\x06\x90\x00')
+ERROR 2025-11-30 13:11:51,574 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:51,841 basehttp code 400, message Bad request version ('\x1a\x1a\x00\x00\x00')
+ERROR 2025-11-30 13:11:51,844 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:51,889 basehttp code 400, message Bad request version ('-\x12>lß6m\xadJ\x88V(Í\x05¯')
+ERROR 2025-11-30 13:11:51,890 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:52,179 basehttp code 400, message Bad request version ('localhost\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00+\x00\x07\x06\x9a\x9a\x03\x04\x03\x03\x00')
+ERROR 2025-11-30 13:11:52,190 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:57,462 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x07\x12\x01\x00\x07\x0e\x03\x03\x87\x87EJ¹±}n')
+ERROR 2025-11-30 13:11:57,463 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:57,716 basehttp code 400, message Bad request version ('\x8e=·u\x98%Ñ\x02s¦\x98\x14m\x98@\x80±\x99Xf»1TÈ\x98E\x04.\x1b$|U\x00°AÍ\x90\x17\x03å\x04\x93å\x86¢9?\x06\x84')
+ERROR 2025-11-30 13:11:57,718 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:57,779 basehttp code 400, message Bad request version ('p')
+ERROR 2025-11-30 13:11:57,780 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:11:58,030 basehttp code 400, message Bad request version ('\x8fËª¼C1\x07µÛrG\x01$ìx\x9d|Ç\x9fnô\x9bUE\x19')
+ERROR 2025-11-30 13:11:58,031 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:16,157 basehttp "GET / HTTP/1.1" 200 3551
+WARNING 2025-11-30 13:12:16,314 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:12:16,322 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1655
+WARNING 2025-11-30 13:12:16,431 log Not Found: /media/recipe_images/ind_061.jpg
+WARNING 2025-11-30 13:12:16,451 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-11-30 13:12:16,455 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1577
+WARNING 2025-11-30 13:12:16,465 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1641
+INFO 2025-11-30 13:12:16,564 basehttp "GET /static/images/logo.png HTTP/1.1" 200 37093
+WARNING 2025-11-30 13:12:16,967 basehttp "GET /static/images/favicon.ico HTTP/1.1" 404 1981
+INFO 2025-11-30 13:12:17,081 basehttp "GET /static/js/sw.js HTTP/1.1" 200 741
+INFO 2025-11-30 13:12:17,121 basehttp "GET / HTTP/1.1" 200 3542
+INFO 2025-11-30 13:12:17,122 basehttp "GET /static/manifest.json HTTP/1.1" 200 529
+INFO 2025-11-30 13:12:20,612 basehttp code 400, message Bad request version ('\x00\x02\x01\x00ÿ\x01\x00\x01\x00\x00\x12\x00\x00\x00')
+ERROR 2025-11-30 13:12:20,613 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:20,615 basehttp code 400, message Bad request version ('°')
+ERROR 2025-11-30 13:12:20,615 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:20,631 basehttp code 400, message Bad request version ('\x04ÎÝW¦Ð/`\x8b%}¦±©\x9fwØÞ|\x86\x0fÛ!û\x80\x97VãtØ')
+ERROR 2025-11-30 13:12:20,635 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:20,683 basehttp code 400, message Bad request version ('½í\x11Ã\x9a\x00')
+ERROR 2025-11-30 13:12:20,740 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:20,749 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x07\x00\x01\x00\x06ü\x03\x03¢X')
+ERROR 2025-11-30 13:12:20,757 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:20,807 basehttp code 400, message Bad request version ('\x02h2\x08http/1.1\x00')
+ERROR 2025-11-30 13:12:20,815 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:20,891 basehttp code 400, message Bad request version ('\x8a')
+ERROR 2025-11-30 13:12:20,892 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:21,029 basehttp code 400, message Bad request version ('\x02h2\x08http/1.1\x00')
+ERROR 2025-11-30 13:12:21,030 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:21,152 basehttp code 400, message Bad request version ('\x9e\x8aÌer:0§9É\x9d\x94¨\x96iwß\x99\x8ewG):y\x00')
+ERROR 2025-11-30 13:12:21,154 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:21,205 basehttp code 400, message Bad request version ('\x8f\x97\x97\x01Vó~\x81RE\x8e@\xad\x8bÃ\x06¯')
+ERROR 2025-11-30 13:12:21,207 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:21,339 basehttp code 400, message Bad request version ('localhost\x00-\x00\x02\x01\x01\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00')
+ERROR 2025-11-30 13:12:21,340 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:21,465 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x07\x12\x01\x00\x07\x0e\x03\x03\x1bÐVL\x888øòoøY\x90ï')
+ERROR 2025-11-30 13:12:21,466 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:22,018 basehttp "GET /login/ HTTP/1.1" 200 5017
+INFO 2025-11-30 13:12:33,276 basehttp "POST /login/ HTTP/1.1" 200 5133
+INFO 2025-11-30 13:12:40,321 basehttp "GET /login/ HTTP/1.1" 200 4964
+INFO 2025-11-30 13:12:47,790 basehttp code 400, message Bad HTTP/0.9 request type ('\x16\x03\x01\x06À\x01\x00\x06¼\x03\x03Õ\x01¯×ëv')
+ERROR 2025-11-30 13:12:47,791 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:47,795 basehttp code 400, message Bad request version ('ªª\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x06\x93::\x00\x00\x00\x17\x00\x00\x00\x05\x00\x05\x01\x00\x00\x00\x00DÍ\x00\x05\x00\x03\x02h2\x00')
+ERROR 2025-11-30 13:12:47,796 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:47,814 basehttp code 400, message Bad request version ("\x13yü±Ö¼|^7¢~ç4\x0e\x88¸ß£Ld²»\x14ÚcÄvCõ'jc\x82Ä'ñ\x03â,ÆtXÍÞ")
+ERROR 2025-11-30 13:12:47,815 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:47,819 basehttp code 400, message Bad request version ('\x02h2\x08http/1.1\x00#\x00\x00\x00\x12\x00\x00ÿ\x01\x00\x01\x00\x00\x05\x00\x05\x01\x00\x00\x00\x00\x00')
+ERROR 2025-11-30 13:12:47,821 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:47,826 basehttp code 400, message Bad request version ("3³tê¾¿¬!'ø9»Ç\x14\\\x80Ã@Ä=\x87Ìp>ZAD`\x04\x98p\x14Ã$¹¤\x88\\\x1aÂ")
+ERROR 2025-11-30 13:12:47,834 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:47,845 basehttp code 400, message Bad request version ('ÚÚ\x13\x01\x13\x02\x13\x03À+À/À,À0Ì©Ì¨À\x13À\x14\x00\x9c\x00\x9d\x00/\x005\x01\x00\x06SÚÚ\x00\x00\x00')
+ERROR 2025-11-30 13:12:47,853 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-11-30 13:12:49,556 basehttp "GET /login/ HTTP/1.1" 200 5011
+INFO 2025-11-30 13:12:54,007 basehttp "GET / HTTP/1.1" 200 3569
+WARNING 2025-11-30 13:12:54,076 log Not Found: /media/recipe_images/ind_031.jpg
+WARNING 2025-11-30 13:12:54,093 log Not Found: /media/recipe_images/ind_026.jpg
+WARNING 2025-11-30 13:12:54,108 basehttp "GET /media/recipe_images/ind_031.jpg HTTP/1.1" 404 1617
+WARNING 2025-11-30 13:12:54,133 basehttp "GET /media/recipe_images/ind_026.jpg HTTP/1.1" 404 1640
+WARNING 2025-11-30 13:12:54,135 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-11-30 13:12:54,140 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1595
+INFO 2025-11-30 13:12:58,774 basehttp "GET /register/ HTTP/1.1" 200 3847
+INFO 2025-11-30 13:13:01,526 basehttp "GET /login/ HTTP/1.1" 200 4959
+INFO 2025-11-30 13:13:03,965 basehttp "GET /register/ HTTP/1.1" 200 3888
+INFO 2025-11-30 13:18:08,861 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:18:15,037 basehttp "GET / HTTP/1.1" 200 3563
+WARNING 2025-11-30 13:18:15,276 log Not Found: /media/recipe_images/ind_061.jpg
+WARNING 2025-11-30 13:18:15,277 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-11-30 13:18:15,294 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:18:15,302 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1642
+WARNING 2025-11-30 13:18:15,298 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1564
+WARNING 2025-11-30 13:18:15,297 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1609
+INFO 2025-11-30 13:18:15,538 basehttp "GET /static/images/logo.png HTTP/1.1" 200 37093
+WARNING 2025-11-30 13:18:15,746 log Not Found: /media/recipe_images/ind_061.jpg
+WARNING 2025-11-30 13:18:15,766 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-11-30 13:18:15,768 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:18:15,771 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1618
+WARNING 2025-11-30 13:18:15,772 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1660
+WARNING 2025-11-30 13:18:15,775 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1567
+WARNING 2025-11-30 13:18:16,149 basehttp "GET /static/images/apple-touch-icon.png HTTP/1.1" 404 2008
+WARNING 2025-11-30 13:18:16,152 basehttp "GET /static/images/favicon.ico HTTP/1.1" 404 1981
+INFO 2025-11-30 13:18:16,157 basehttp "GET /static/js/sw.js HTTP/1.1" 200 741
+INFO 2025-11-30 13:18:16,329 basehttp "GET /static/manifest.json HTTP/1.1" 200 529
+INFO 2025-11-30 13:18:16,350 basehttp "GET / HTTP/1.1" 200 3520
+INFO 2025-11-30 13:18:22,179 basehttp "GET /register/ HTTP/1.1" 200 3852
+INFO 2025-11-30 13:18:25,963 basehttp "GET /login/ HTTP/1.1" 200 4998
+INFO 2025-11-30 13:23:07,303 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:23:11,937 basehttp "GET / HTTP/1.1" 200 3497
+WARNING 2025-11-30 13:23:12,149 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:23:12,150 log Not Found: /media/recipe_images/ind_031.jpg
+WARNING 2025-11-30 13:23:12,150 log Not Found: /media/recipe_images/ind_029.jpg
+WARNING 2025-11-30 13:23:12,153 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1603
+WARNING 2025-11-30 13:23:12,156 basehttp "GET /media/recipe_images/ind_029.jpg HTTP/1.1" 404 1565
+WARNING 2025-11-30 13:23:12,157 basehttp "GET /media/recipe_images/ind_031.jpg HTTP/1.1" 404 1600
+INFO 2025-11-30 13:23:17,563 basehttp "GET /register/ HTTP/1.1" 200 3857
+WARNING 2025-11-30 13:23:18,044 basehttp "GET /static/images/apple-touch-icon.png HTTP/1.1" 404 2008
+INFO 2025-11-30 13:23:21,550 basehttp "GET /login/ HTTP/1.1" 200 4998
+INFO 2025-11-30 13:23:26,563 basehttp "GET /register/ HTTP/1.1" 200 3878
+INFO 2025-11-30 13:23:48,554 basehttp "POST /register/ HTTP/1.1" 302 0
+INFO 2025-11-30 13:23:48,652 basehttp "GET /register/ HTTP/1.1" 200 3987
+INFO 2025-11-30 13:24:38,584 autoreload C:\Users\acer\Documents\Hungry Ho\hungry-ho\users\serializers.py changed, reloading.
+INFO 2025-11-30 13:24:41,058 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:24:43,686 autoreload C:\Users\acer\Documents\Hungry Ho\hungry-ho\users\serializers.py changed, reloading.
+INFO 2025-11-30 13:25:30,101 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:26:22,318 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:27:34,657 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:28:52,566 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:29:58,989 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:30:16,856 basehttp "GET / HTTP/1.1" 200 3474
+WARNING 2025-11-30 13:30:17,230 log Not Found: /media/recipe_images/ind_026.jpg
+WARNING 2025-11-30 13:30:17,231 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-11-30 13:30:17,231 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:30:17,234 basehttp "GET /media/recipe_images/ind_026.jpg HTTP/1.1" 404 1609
+WARNING 2025-11-30 13:30:17,235 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1587
+WARNING 2025-11-30 13:30:17,240 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1591
+WARNING 2025-11-30 13:30:17,378 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-11-30 13:30:17,383 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1639
+WARNING 2025-11-30 13:30:17,816 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:30:17,817 log Not Found: /media/recipe_images/ind_026.jpg
+WARNING 2025-11-30 13:30:17,820 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1637
+WARNING 2025-11-30 13:30:17,823 basehttp "GET /media/recipe_images/ind_026.jpg HTTP/1.1" 404 1624
+INFO 2025-11-30 13:30:23,981 basehttp "GET /register/ HTTP/1.1" 200 3883
+INFO 2025-11-30 13:32:40,237 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:32:45,719 basehttp "GET / HTTP/1.1" 200 3489
+WARNING 2025-11-30 13:32:45,987 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:32:45,988 log Not Found: /media/recipe_images/ind_031.jpg
+WARNING 2025-11-30 13:32:45,988 log Not Found: /media/recipe_images/ind_029.jpg
+WARNING 2025-11-30 13:32:45,991 basehttp "GET /media/recipe_images/ind_031.jpg HTTP/1.1" 404 1588
+WARNING 2025-11-30 13:32:45,991 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1563
+WARNING 2025-11-30 13:32:45,992 basehttp "GET /media/recipe_images/ind_029.jpg HTTP/1.1" 404 1651
+WARNING 2025-11-30 13:32:46,092 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-11-30 13:32:46,092 log Not Found: /media/recipe_images/ind_029.jpg
+WARNING 2025-11-30 13:32:46,107 log Not Found: /media/recipe_images/ind_031.jpg
+WARNING 2025-11-30 13:32:46,108 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1634
+WARNING 2025-11-30 13:32:46,108 basehttp "GET /media/recipe_images/ind_031.jpg HTTP/1.1" 404 1572
+WARNING 2025-11-30 13:32:46,109 basehttp "GET /media/recipe_images/ind_029.jpg HTTP/1.1" 404 1645
+INFO 2025-11-30 13:32:48,841 basehttp "GET /login/ HTTP/1.1" 200 4967
+INFO 2025-11-30 13:32:51,079 basehttp "GET /register/ HTTP/1.1" 200 3842
+INFO 2025-11-30 13:33:05,436 basehttp "POST /register/ HTTP/1.1" 302 0
+INFO 2025-11-30 13:33:05,451 basehttp "GET /register/ HTTP/1.1" 200 4005
+INFO 2025-11-30 13:34:07,277 autoreload C:\Users\acer\Documents\Hungry Ho\hungry-ho\users\migrations\0002_remove_user_health_goals_user_activity_level_and_more.py changed, reloading.
+INFO 2025-11-30 13:34:10,579 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:35:46,821 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:35:58,108 basehttp "GET /register/ HTTP/1.1" 200 12885
+INFO 2025-11-30 13:36:06,953 basehttp "GET /register/ HTTP/1.1" 200 3831
+INFO 2025-11-30 13:36:22,732 basehttp "POST /register/ HTTP/1.1" 302 0
+INFO 2025-11-30 13:36:22,781 basehttp "GET /login/ HTTP/1.1" 200 5082
+INFO 2025-11-30 13:36:30,513 basehttp "POST /login/ HTTP/1.1" 200 5081
+INFO 2025-11-30 13:36:40,216 basehttp "POST /login/ HTTP/1.1" 200 5075
+INFO 2025-11-30 13:37:11,378 basehttp - Broken pipe from ('127.0.0.1', 61569)
+INFO 2025-11-30 13:53:29,156 autoreload Watching for file changes with StatReloader
+INFO 2025-11-30 13:53:31,056 basehttp "GET / HTTP/1.1" 200 3489
+WARNING 2025-11-30 13:53:31,340 log Not Found: /media/recipe_images/ind_061.jpg
+WARNING 2025-11-30 13:53:31,341 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-11-30 13:53:31,341 log Not Found: /media/recipe_images/ind_031.jpg
+WARNING 2025-11-30 13:53:31,345 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1598
+WARNING 2025-11-30 13:53:31,347 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1603
+WARNING 2025-11-30 13:53:31,350 basehttp "GET /media/recipe_images/ind_031.jpg HTTP/1.1" 404 1561
+INFO 2025-11-30 13:53:31,593 basehttp - Broken pipe from ('127.0.0.1', 56988)
+INFO 2025-11-30 13:53:33,544 basehttp "GET /login/ HTTP/1.1" 200 4981

@@ -57,4 +57,4 @@ Write-Host "  API:            http://localhost:8000/api" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 Write-Host ""
 
-python manage.py runserver
+& ".\env\Scripts\python.exe" manage.py runserver
