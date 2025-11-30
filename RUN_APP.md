@@ -2,7 +2,29 @@
 
 This guide explains how to build and run the complete HungryHo app with integrated frontend and backend.
 
-## Quick Start (Development)
+## Quick Start - Easiest Way (One Command)
+
+**PowerShell:**
+```powershell
+.\run.ps1
+```
+
+**Command Prompt (cmd.exe):**
+```cmd
+run.bat
+```
+
+This will:
+1. Install frontend dependencies
+2. Build the frontend to `static/frontend/`
+3. Activate the Python virtual environment
+4. Start the Django server
+
+Then open your browser to **`http://localhost:8000`** 🚀
+
+---
+
+## Manual Setup (Development)
 
 ### Terminal 1: Build & Serve Frontend
 
@@ -19,9 +41,6 @@ The built frontend will be output to `../static/frontend/` where Django will ser
 ```powershell
 # Activate your virtual environment
 .\env\Scripts\Activate.ps1
-
-# Run migrations (if needed)
-python manage.py migrate
 
 # Start Django dev server
 python manage.py runserver
