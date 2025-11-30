@@ -17,7 +17,9 @@ export default function RecipeCard({ recipe, onAdd }) {
           {recipe.image_url ? (
             <img src={recipe.image_url} alt={recipe.name_english || recipe.title} onError={(e) => {
               e.target.style.display = 'none'
-              e.target.nextSibling?.style.display = 'block'
+              if (e.target.nextSibling) {
+                e.target.nextSibling.style.display = 'block'
+              }
             }} />
           ) : null}
           <PlaceholderImage />
