@@ -52,7 +52,46 @@ export default function Register({ navigate }) {
   }
 
   function handleFacebookButtonClick() {
-    setError('Facebook sign-up coming soon!')
+    if (!window.FB) {
+      setError('Facebook SDK not loaded. Please refresh the page.')
+      return
+    }
+    
+    window.FB.login(async (response) => {
+      if (response.authResponse) {
+        const accessToken = response.authResponse.accessToken
+        await handleFacebookResponse(accessToken)
+      } else {
+        setError('Facebook sign-up cancelled or failed')
+      }
+    }, { scope: 'public_profile,email' })
+  }
+
+  async function handleFacebookResponse(accessToken) {
+    setError('')
+    try {
+      const r = await fetch('/api/auth/facebook/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ access_token: accessToken })
+      })
+      const data = await r.json()
+      if (r.ok) {
+        if (data.token) {
+          try {
+            await loginWithToken(data.token)
+          } catch (e) {
+            // ignore validation error; token still stored
+          }
+        }
+        window.location = '/dashboard'
+      } else {
+        setError('Facebook sign-up failed: ' + JSON.stringify(data))
+      }
+    } catch (err) {
+      setError('Error during Facebook sign-up: ' + err.message)
+    }
   }
 
   async function handleGoogleResponse(resp) {
@@ -119,16 +158,16 @@ export default function Register({ navigate }) {
         <div className="auth-social">
           <button type="button" onClick={handleGoogleButtonClick} className="social-btn google-btn">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M19.6 10.23c0-.82-.14-1.42-.35-2.05H10v3.72h5.5c-.15.96-.74 2.31-2.04 3.22v2.45h3.16c1.89-1.73 2.98-4.3 2.98-7.34z" fill="#1f2937"/>
-              <path d="M13.46 15.13c-.83.63-1.96 1.04-3.46 1.04-2.64 0-4.84-1.74-5.64-4.05H1v2.52C2.56 19.54 6 22 10 22c1.69 0 3.37-.29 4.96-.84l-2.52-1.96z" fill="#1f2937"/>
-              <path d="M3.99 10c0-.69.12-1.35.32-1.97V5.51H1.07A9.973 9.973 0 000 10c0 1.61.29 3.16.79 4.59l3.15-2.46c-.21-.64-.35-1.32-.35-2.03z" fill="#1f2937"/>
-              <path d="M10 3.88c2.11 0 3.54.75 4.37 1.37l3.27-3.3C13.36.98 11.69 0 10 0 6 0 2.56 2.46 1.07 5.51l3.15 2.46c.9-2.31 3.12-4.09 5.78-4.09z" fill="#1f2937"/>
+              <path d="M19.6 10.23c0-.82-.14-1.42-.35-2.05H10v3.72h5.5c-.15.96-.74 2.31-2.04 3.22v2.45h3.16c1.89-1.73 2.98-4.3 2.98-7.34z" fill="#1f2937" />
+              <path d="M13.46 15.13c-.83.63-1.96 1.04-3.46 1.04-2.64 0-4.84-1.74-5.64-4.05H1v2.52C2.56 19.54 6 22 10 22c1.69 0 3.37-.29 4.96-.84l-2.52-1.96z" fill="#1f2937" />
+              <path d="M3.99 10c0-.69.12-1.35.32-1.97V5.51H1.07A9.973 9.973 0 000 10c0 1.61.29 3.16.79 4.59l3.15-2.46c-.21-.64-.35-1.32-.35-2.03z" fill="#1f2937" />
+              <path d="M10 3.88c2.11 0 3.54.75 4.37 1.37l3.27-3.3C13.36.98 11.69 0 10 0 6 0 2.56 2.46 1.07 5.51l3.15 2.46c.9-2.31 3.12-4.09 5.78-4.09z" fill="#1f2937" />
             </svg>
             Sign up with Google
           </button>
           <button type="button" onClick={handleFacebookButtonClick} className="social-btn facebook-btn">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 10.055C20 4.505 15.5 0 10 0S0 4.505 0 10.055C0 15.066 3.656 19.195 8.438 19.895V12.969H5.898V10.055H8.438V7.844c0-2.513 1.493-3.903 3.781-3.903 1.095 0 2.238.195 2.238.195v2.46H13.53c-1.242 0-1.63.771-1.63 1.562v1.876h2.773l-.443 2.89h-2.33v6.926C16.344 19.129 20 15.066 20 10.055z" fill="#1877F2"/>
+              <path d="M20 10.055C20 4.505 15.5 0 10 0S0 4.505 0 10.055C0 15.066 3.656 19.195 8.438 19.895V12.969H5.898V10.055H8.438V7.844c0-2.513 1.493-3.903 3.781-3.903 1.095 0 2.238.195 2.238.195v2.46H13.53c-1.242 0-1.63.771-1.63 1.562v1.876h2.773l-.443 2.89h-2.33v6.926C16.344 19.129 20 15.066 20 10.055z" fill="#1877F2" />
             </svg>
             Sign up with Facebook
           </button>

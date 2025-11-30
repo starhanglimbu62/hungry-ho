@@ -46,7 +46,46 @@ export default function Login({ navigate }) {
   }
 
   function handleFacebookButtonClick() {
-    setError('Facebook sign-in coming soon!')
+    if (!window.FB) {
+      setError('Facebook SDK not loaded. Please refresh the page.')
+      return
+    }
+    
+    window.FB.login(async (response) => {
+      if (response.authResponse) {
+        const accessToken = response.authResponse.accessToken
+        await handleFacebookResponse(accessToken)
+      } else {
+        setError('Facebook login cancelled or failed')
+      }
+    }, { scope: 'public_profile,email' })
+  }
+
+  async function handleFacebookResponse(accessToken) {
+    setError('')
+    try {
+      const r = await fetch('/api/auth/facebook/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ access_token: accessToken })
+      })
+      const data = await r.json()
+      if (r.ok) {
+        if (data.token) {
+          try {
+            await loginWithToken(data.token)
+          } catch (e) {
+            // ignore validation error; token still stored
+          }
+        }
+        window.location = '/dashboard'
+      } else {
+        setError('Facebook sign-in failed: ' + JSON.stringify(data))
+      }
+    } catch (err) {
+      setError('Error during Facebook sign-in: ' + err.message)
+    }
   }
 
   async function handleCredentialResponse(resp) {
