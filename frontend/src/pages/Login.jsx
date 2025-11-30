@@ -1,9 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { loginWithToken } from '../utils/auth'
 
 export default function Login({ navigate }) {
+  const [error, setError] = useState('')
+
   useEffect(() => {
-    // load Google Identity script
+    // Load Google Identity script
     const s = document.createElement('script')
     s.src = 'https://accounts.google.com/gsi/client'
     s.async = true
@@ -20,11 +22,16 @@ export default function Login({ navigate }) {
       }
     }
 
-    return () => { document.head.removeChild(s) }
+    return () => {
+      if (document.head.contains(s)) {
+        document.head.removeChild(s)
+      }
+    }
   }, [])
 
   async function handleCredentialResponse(resp) {
     const id_token = resp.credential
+    setError('')
     try {
       const r = await fetch('/api/auth/google/', {
         method: 'POST',
@@ -34,7 +41,6 @@ export default function Login({ navigate }) {
       })
       const data = await r.json()
       if (r.ok) {
-        // If backend returned a DRF token, save it and validate.
         if (data.token) {
           try {
             await loginWithToken(data.token)
@@ -42,23 +48,38 @@ export default function Login({ navigate }) {
             // ignore validation error; token still stored
           }
         }
-        // navigate to dashboard
         window.location = '/dashboard'
       } else {
-        alert('Google sign-in failed: ' + JSON.stringify(data))
+        setError('Google sign-in failed: ' + JSON.stringify(data))
       }
     } catch (err) {
-      alert('Error during Google sign-in: ' + err)
+      setError('Error during Google sign-in: ' + err.message)
     }
   }
 
   return (
-    <div style={{ maxWidth: 600, margin: '40px auto', padding: 16 }}>
-      <h2>Login</h2>
-      <div id="g_btn"></div>
-      <div style={{ marginTop: 12 }}>
-        <button onClick={() => navigate('/')}>Back to Register</button>
+    <div className="auth-container">
+      <div className="auth-card">
+        <h2 className="auth-title">Welcome Back</h2>
+        <p className="auth-subtitle">Sign in to your account</p>
+
+        {error && <div className="auth-error">{error}</div>}
+
+        {/* Social Sign-In */}
+        <div className="auth-social">
+          <div id="g_btn" className="social-btn-container"></div>
+        </div>
+
+        <div className="auth-divider">OR</div>
+
+        <p className="auth-note">Email login coming soon. Use Google sign-in or create a new account.</p>
+
+        {/* Footer */}
+        <div className="auth-footer">
+          <p>Don't have an account? <button onClick={() => navigate('/')} className="link-btn">Sign Up</button></p>
+        </div>
       </div>
     </div>
   )
 }
+

@@ -3,26 +3,62 @@
   --card:#ffffff;
   --muted:#6b7280;
   --accent:#1f6feb;
+  --danger:#dc2626;
+  --success:#10b981;
 }
 html,body,#root{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
 body{background:var(--bg);}
+
+/* Auth Pages */
+.auth-container{display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg, #667eea 0%, #764ba2 100%)}
+.auth-card{background:var(--card);border-radius:12px;padding:40px;max-width:420px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,0.2)}
+.auth-title{font-size:28px;font-weight:700;margin:0 0 8px 0;text-align:center;color:#1f2937}
+.auth-subtitle{color:var(--muted);text-align:center;margin:0 0 24px 0;font-size:14px}
+.auth-error{background:#fee2e2;color:var(--danger);padding:12px;border-radius:6px;margin-bottom:16px;font-size:14px}
+.auth-social{margin-bottom:20px}
+.social-btn-container{display:flex;justify-content:center}
+.auth-divider{text-align:center;margin:20px 0;color:var(--muted);font-size:13px;position:relative}
+.auth-divider::before{content:'';position:absolute;left:0;top:50%;width:30%;height:1px;background:#e5e7eb}
+.auth-divider::after{content:'';position:absolute;right:0;top:50%;width:30%;height:1px;background:#e5e7eb}
+.auth-form{margin:20px 0}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-weight:600;margin-bottom:6px;color:#1f2937;font-size:14px}
+.form-group input{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;box-sizing:border-box}
+.form-group input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31, 111, 235, 0.1)}
+.btn-primary{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;font-size:15px}
+.btn-primary:hover{background:#1954d0}
+.btn-primary:disabled{opacity:0.6;cursor:not-allowed}
+.auth-note{text-align:center;color:var(--muted);font-size:13px;margin:16px 0}
+.auth-footer{text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid #e5e7eb}
+.auth-footer p{margin:0;color:#4b5563;font-size:14px}
+.link-btn{background:none;border:none;color:var(--accent);cursor:pointer;font-weight:600;padding:0;text-decoration:underline}
+.link-btn:hover{color:#1954d0}
+
+/* Dashboard */
 .dashboard-root{height:100vh;display:flex;flex-direction:column}
 .dashboard-main{display:flex;flex:1}
 .dashboard-content{padding:20px;flex:1;overflow:auto}
 .section{margin-bottom:20px}
 .grid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .grid-grid-sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.rc-card{border:1px solid #e6e6e6;border-radius:8px;padding:12px;background:var(--card)}
+
+/* Recipe Card */
+.rc-card{border:1px solid #e6e6e6;border-radius:8px;padding:12px;background:var(--card);transition:transform 0.2s, box-shadow 0.2s}
+.rc-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.1)}
 .rc-row{display:flex;gap:12px}
-.rc-image{width:96px;height:84px;background:#f4f4f4;border-radius:6px;overflow:hidden}
+.rc-image{width:96px;height:84px;background:#f4f4f4;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .rc-image img{width:100%;height:100%;object-fit:cover}
+.rc-image svg{width:50%;height:50%;color:#d1d5db}
 .rc-body{flex:1}
-.rc-title{font-weight:700}
-.rc-desc{margin-top:6px;color:var(--muted)}
+.rc-title{font-weight:700;font-size:15px;margin:0}
+.rc-desc{margin-top:6px;color:var(--muted);font-size:13px}
 .rc-actions{margin-top:8px;display:flex;gap:8px}
-.btn{padding:6px 10px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer}
-.btn-ghost{padding:6px 10px;background:transparent;border:1px solid #ddd;border-radius:6px;color:#333;text-decoration:none}
-/* TopNav tweak */
+.btn{padding:6px 10px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{background:#1954d0}
+.btn-ghost{padding:6px 10px;background:transparent;border:1px solid #ddd;border-radius:6px;color:#333;text-decoration:none;font-size:13px;cursor:pointer}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* TopNav */
 .topnav{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid #eee;background:#fff}
 .topnav .brand{font-weight:700;font-size:18px}
 
