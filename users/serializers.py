@@ -7,6 +7,18 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ['username', 'email', 'password']
         extra_kwargs = {'password': {'write_only': True}}
 
+    def validate_email(self, value):
+        """Check if email already exists"""
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("This email is already registered. Please sign in or use a different email.")
+        return value
+
+    def validate_username(self, value):
+        """Check if username already exists"""
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("This username is already taken. Please choose a different username.")
+        return value
+
     def create(self, validated_data):
         # Create user as inactive and send confirmation when possible
         request = self.context.get('request')

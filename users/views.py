@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from .serializers import UserSerializer, UserProfileSerializer
 from .models import User, UserProfile
+from django.db import IntegrityError
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = UserSerializer
@@ -18,6 +19,16 @@ class RegisterView(generics.CreateAPIView):
                 "message": "User registered successfully",
                 "user": serializer.data
             }, status=status.HTTP_201_CREATED)
+        except IntegrityError as e:
+            if 'email' in str(e).lower():
+                return Response({
+                    "error": "This email is already registered. Please sign in or use a different email."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            elif 'username' in str(e).lower():
+                return Response({
+                    "error": "This username is already taken. Please choose a different username."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Registration failed. Please try again."}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
