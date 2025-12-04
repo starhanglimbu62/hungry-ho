@@ -13,7 +13,6 @@ from rest_framework import routers
 from pantry.api import IngredientViewSet, PantryItemViewSet, GroceryListViewSet, GroceryListItemViewSet
 from recipes.api import RecipeViewSet
 from nutrition.api import MealPlanViewSet, MealPlanDayViewSet, MealViewSet
-from nutrition_tracker.api import DailyLogViewSet, FoodLogViewSet, ProgressPhotoViewSet, MeasurementViewSet
 from users.api import UserProfileViewSet
 from users.api import EmailConfirmAPIView, GoogleSignInAPIView, FacebookSignInAPIView, RegisterAPIView
 
@@ -27,10 +26,6 @@ router.register(r'recipes', RecipeViewSet, basename='recipe')
 router.register(r'mealplans', MealPlanViewSet, basename='mealplan')
 router.register(r'mealplan-days', MealPlanDayViewSet, basename='mealplanday')
 router.register(r'meals', MealViewSet, basename='meal')
-router.register(r'daily-logs', DailyLogViewSet, basename='dailylog')
-router.register(r'food-logs', FoodLogViewSet, basename='foodlog')
-router.register(r'progress-photos', ProgressPhotoViewSet, basename='progressphoto')
-router.register(r'measurements', MeasurementViewSet, basename='measurement')
 
 urlpatterns = [
     # Home
@@ -88,3 +83,4 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+

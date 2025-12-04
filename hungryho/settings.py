@@ -47,7 +47,6 @@ INSTALLED_APPS = [
     'pantry',
     'recipes',
     'nutrition',
-    'nutrition_tracker',
 ]
 
 MIDDLEWARE = [
@@ -254,3 +253,4 @@ LOGGING = {
 import logging
 LOG_DIR = BASE_DIR / 'logs'
 LOG_DIR.mkdir(exist_ok=True)
+
