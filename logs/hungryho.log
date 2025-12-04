@@ -357,3 +357,23 @@ WARNING 2025-11-30 13:53:31,347 basehttp "GET /media/recipe_images/ind_027.jpg H
 WARNING 2025-11-30 13:53:31,350 basehttp "GET /media/recipe_images/ind_031.jpg HTTP/1.1" 404 1561
 INFO 2025-11-30 13:53:31,593 basehttp - Broken pipe from ('127.0.0.1', 56988)
 INFO 2025-11-30 13:53:33,544 basehttp "GET /login/ HTTP/1.1" 200 4981
+INFO 2025-12-04 18:37:29,943 autoreload Watching for file changes with StatReloader
+INFO 2025-12-04 18:37:36,682 basehttp "GET / HTTP/1.1" 301 0
+INFO 2025-12-04 18:37:37,018 basehttp code 400, message Bad request syntax ('\x16\x03\x01\x07O\x01\x00\x07K\x03\x03\x16\x8cåç\x01÷xêìRÔH\x18¥\x15D')
+ERROR 2025-12-04 18:37:37,021 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-12-04 18:37:37,032 basehttp code 400, message Bad HTTP/0.9 request type ('\x16\x03\x01\x02~\x01\x00\x02z\x03\x03CND\x13¦Y\xad\x00Wú\x04\x9aÉa¢ì\x9bãÕ9ÙÛ¥\x00o>Bo¬kBR')
+ERROR 2025-12-04 18:37:37,034 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-12-04 18:37:42,404 basehttp "GET / HTTP/1.1" 301 0
+INFO 2025-12-04 18:37:42,522 basehttp code 400, message Bad request version ('è\\ÙNöðèYÄ\x00"\x13\x01\x13\x03\x13\x02À+À/Ì©Ì¨À,À0À')
+ERROR 2025-12-04 18:37:42,524 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-12-04 18:37:42,557 basehttp code 400, message Bad request version ('·»*©\x07º®g\x8d¼N¢ç')
+ERROR 2025-12-04 18:37:42,559 basehttp You're accessing the development server over HTTPS, but it only supports HTTP.
+INFO 2025-12-04 18:40:46,780 autoreload Watching for file changes with StatReloader
+INFO 2025-12-04 18:40:54,015 basehttp "GET / HTTP/1.1" 200 3523
+WARNING 2025-12-04 18:40:54,699 log Not Found: /media/recipe_images/ind_031.jpg
+WARNING 2025-12-04 18:40:54,700 log Not Found: /media/recipe_images/ind_061.jpg
+WARNING 2025-12-04 18:40:54,700 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-12-04 18:40:54,703 basehttp "GET /media/recipe_images/ind_031.jpg HTTP/1.1" 404 1612
+WARNING 2025-12-04 18:40:54,705 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1598
+WARNING 2025-12-04 18:40:54,707 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1596
+INFO 2025-12-04 18:40:54,870 basehttp "GET /static/images/logo.png HTTP/1.1" 200 37093
