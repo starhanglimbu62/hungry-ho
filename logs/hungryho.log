@@ -377,3 +377,25 @@ WARNING 2025-12-04 18:40:54,703 basehttp "GET /media/recipe_images/ind_031.jpg H
 WARNING 2025-12-04 18:40:54,705 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1598
 WARNING 2025-12-04 18:40:54,707 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1596
 INFO 2025-12-04 18:40:54,870 basehttp "GET /static/images/logo.png HTTP/1.1" 200 37093
+INFO 2025-12-04 23:53:10,907 autoreload Watching for file changes with StatReloader
+INFO 2025-12-04 23:55:18,591 autoreload C:\Users\acer\Desktop\New folder\hungry-ho\recipes\models.py changed, reloading.
+INFO 2025-12-04 23:55:27,430 autoreload Watching for file changes with StatReloader
+INFO 2025-12-04 23:56:15,695 autoreload C:\Users\acer\Desktop\New folder\hungry-ho\recipes\models.py changed, reloading.
+INFO 2025-12-04 23:56:18,742 autoreload Watching for file changes with StatReloader
+INFO 2025-12-04 23:57:41,211 autoreload Watching for file changes with StatReloader
+INFO 2025-12-05 00:02:12,470 autoreload Watching for file changes with StatReloader
+INFO 2025-12-05 00:14:38,059 autoreload Watching for file changes with StatReloader
+INFO 2025-12-05 00:14:53,994 basehttp "GET / HTTP/1.1" 200 3512
+INFO 2025-12-05 00:14:54,438 basehttp "GET /static/images/logo.png HTTP/1.1" 304 0
+WARNING 2025-12-05 00:14:54,490 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-12-05 00:14:54,490 log Not Found: /media/recipe_images/ind_061.jpg
+WARNING 2025-12-05 00:14:54,513 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1595
+WARNING 2025-12-05 00:14:54,514 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-12-05 00:14:54,516 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1584
+WARNING 2025-12-05 00:14:54,524 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1619
+WARNING 2025-12-05 00:14:54,924 log Not Found: /media/recipe_images/ind_027.jpg
+WARNING 2025-12-05 00:14:54,927 basehttp "GET /media/recipe_images/ind_027.jpg HTTP/1.1" 404 1627
+WARNING 2025-12-05 00:14:55,210 log Not Found: /media/recipe_images/ind_061.jpg
+WARNING 2025-12-05 00:14:55,211 log Not Found: /media/recipe_images/ind_053.jpg
+WARNING 2025-12-05 00:14:55,213 basehttp "GET /media/recipe_images/ind_061.jpg HTTP/1.1" 404 1634
+WARNING 2025-12-05 00:14:55,216 basehttp "GET /media/recipe_images/ind_053.jpg HTTP/1.1" 404 1644

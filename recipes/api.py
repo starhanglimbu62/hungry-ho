@@ -1,4 +1,4 @@
-from rest_framework import viewsets, filters, permissions, status
+﻿from rest_framework import viewsets, filters, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
@@ -9,7 +9,7 @@ from .serializers import RecipeListSerializer, RecipeDetailSerializer, Ingredien
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
-    queryset = Recipe.objects.all().order_by('-popularity_score')
+    queryset = Recipe.objects.all().order_by('-id')
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['meal_type', 'cuisine_region', 'difficulty_level', 'recipe_type']
@@ -33,3 +33,4 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = IngredientSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['name_english', 'name_nepali']
+

@@ -1,0 +1,65 @@
+﻿from django.contrib import admin
+from .models import Recipe
+
+@admin.register(Recipe)
+class RecipeAdmin(admin.ModelAdmin):
+    """Admin for Recipe model - using ACTUAL fields from your model"""
+    
+    # THESE ARE YOUR ACTUAL FIELDS (from earlier inspection):
+    # id, description, prep_time, cook_time, total_time, popularity_score,
+    # difficulty, servings, spice_level, is_vegetarian, is_vegan, 
+    # is_gluten_free, calories, protein, carbs, fat, emotion_tags, image_prompt
+    # PLUS new fields: name, recipe_id, country, region, instructions, meal_type, image_url
+    
+    list_display = [
+        'id',
+        'name',
+        'country',
+        'difficulty',
+        'servings',
+        'is_vegetarian',
+        'calories',
+    ]
+    
+    list_filter = [
+        'difficulty',
+        'country',
+        'is_vegetarian',
+        'is_vegan',
+        'spice_level',
+    ]
+    
+    search_fields = [
+        'name',
+        'description',
+        'country',
+        'region',
+        'emotion_tags',
+    ]
+    
+    # Fields to show in edit form (grouped logically)
+    fieldsets = (
+        ('Basic Info', {
+            'fields': ('name', 'recipe_id', 'description', 'country', 'region')
+        }),
+        ('Timing & Details', {
+            'fields': ('prep_time', 'cook_time', 'total_time', 'servings', 'difficulty', 'spice_level')
+        }),
+        ('Dietary', {
+            'fields': ('is_vegetarian', 'is_vegan', 'is_gluten_free')
+        }),
+        ('Nutrition', {
+            'fields': ('calories', 'protein', 'carbs', 'fat'),
+            'classes': ('collapse',)
+        }),
+        ('Additional', {
+            'fields': ('emotion_tags', 'image_prompt', 'instructions', 'meal_type', 'image_url'),
+            'classes': ('collapse',)
+        }),
+        ('Popularity', {
+            'fields': ('popularity_score',),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    list_per_page = 50

@@ -1,91 +1,104 @@
-from django.db import models
-from django.utils.text import slugify
-from django.utils import timezone
-from django.core.validators import MinValueValidator, MaxValueValidator
-from users.models import User
-
+﻿from django.db import models
 
 class Recipe(models.Model):
-    name_english = models.CharField(max_length=200)
-    name_nepali = models.CharField(max_length=200, blank=True)
-    slug = models.SlugField(unique=True)
-
-    # Categorization
-    meal_type = models.CharField(max_length=50, blank=True)
-    cuisine_region = models.CharField(max_length=100, blank=True, default='Kathmandu')
-    recipe_type = models.CharField(max_length=50, blank=True)
-    difficulty_level = models.CharField(max_length=20, blank=True)
-    preparation_time_minutes = models.IntegerField(default=0, validators=[MinValueValidator(0)])
-    cooking_time_minutes = models.IntegerField(default=0, validators=[MinValueValidator(0)])
-
-    # Nutrition (per serving)
-    serving_size_g = models.DecimalField(max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)])
-    servings_count = models.IntegerField(default=1, validators=[MinValueValidator(1)])
-    calories = models.DecimalField(max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)])
-    protein_g = models.DecimalField(max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)])
-    carbs_g = models.DecimalField(max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)])
-    fat_g = models.DecimalField(max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)])
-    fiber_g = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
-    sugar_g = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
-    sodium_mg = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
-
-    # Cultural context
-    seasonal_availability = models.JSONField(default=list)
-    festival_association = models.JSONField(default=list)
-    occasions = models.JSONField(default=list)
-    # Mood/emotion category for recipe suggestions (e.g., "Happy", "Comforting")
-    mood_category = models.CharField(max_length=100, blank=True, default='')
-
-    # Recipe details
+    DIFFICULTY_CHOICES = [
+        ('easy', 'Easy'),
+        ('medium', 'Medium'),
+        ('hard', 'Hard'),
+    ]
+    
+    SPICE_LEVEL_CHOICES = [
+        ('mild', 'Mild'),
+        ('medium', 'Medium'),
+        ('hot', 'Hot'),
+        ('extra-hot', 'Extra Hot'),
+    ]
+    
+    # Core fields
+    recipe_id = models.CharField(max_length=100, unique=True, blank=True, null=True)
+    name = models.CharField(max_length=200)
     description = models.TextField(blank=True)
-    cooking_instructions = models.TextField(blank=True)
-    tips_and_tricks = models.TextField(blank=True)
-    image_url = models.URLField(blank=True)
-    video_url = models.URLField(blank=True)
-
-    # Cost and availability
-    estimated_cost_npr = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
-    ingredient_availability = models.CharField(max_length=50, blank=True)
-
-    # Metadata
-    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
-    is_verified = models.BooleanField(default=False)
-    popularity_score = models.IntegerField(default=0, validators=[MinValueValidator(0)])
-    created_at = models.DateTimeField(default=timezone.now)
+    instructions = models.TextField(blank=True)
+    
+    # Location info
+    country = models.CharField(max_length=100, blank=True)
+    region = models.CharField(max_length=100, blank=True)
+    
+    # Time info
+    prep_time = models.IntegerField(default=0)
+    cook_time = models.IntegerField(default=0)
+    total_time = models.IntegerField(default=0)
+    
+    # Characteristics
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default='medium')
+    servings = models.IntegerField(default=4)
+    spice_level = models.CharField(max_length=20, choices=SPICE_LEVEL_CHOICES, default='medium')
+    
+    # Tags and categories
+    emotion_tags = models.TextField(blank=True)
+    meal_type = models.TextField(blank=True)
+    
+    # Dietary info
+    is_vegetarian = models.BooleanField(default=False)
+    is_vegan = models.BooleanField(default=False)
+    is_gluten_free = models.BooleanField(default=False)
+    
+    # Nutrition
+    calories = models.IntegerField(default=0)
+    protein = models.IntegerField(default=0)
+    carbs = models.IntegerField(default=0)
+    fat = models.IntegerField(default=0)
+    
+    # Images
+    image_prompt = models.TextField(blank=True)
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
-    class Meta:
-        ordering = ['-popularity_score', '-created_at']
-        indexes = [
-            models.Index(fields=['cuisine_region', 'meal_type']),
-            models.Index(fields=['popularity_score']),
-        ]
-    
     def __str__(self):
-        return f"{self.name_english} ({self.name_nepali})"
+        return self.name
     
-    def get_total_time(self):
-        return self.preparation_time_minutes + self.cooking_time_minutes
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            base = self.name_english or 'recipe'
-            self.slug = slugify(base)[:200]
-        super().save(*args, **kwargs)
-
+    class Meta:
+        ordering = ['name']
 
 
 class RecipeIngredient(models.Model):
+    UNIT_CHOICES = [
+        ('g', 'grams'),
+        ('kg', 'kilograms'),
+        ('ml', 'milliliters'),
+        ('l', 'liters'),
+        ('tsp', 'teaspoons'),
+        ('tbsp', 'tablespoons'),
+        ('cup', 'cups'),
+        ('oz', 'ounces'),
+        ('lb', 'pounds'),
+        ('piece', 'pieces'),
+        ('slice', 'slices'),
+        ('clove', 'cloves'),
+        ('bunch', 'bunches'),
+        ('pinch', 'pinch'),
+        ('dash', 'dash'),
+        ('to taste', 'to taste'),
+    ]
+    
     recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name='ingredients')
-    ingredient = models.ForeignKey('pantry.Ingredient', on_delete=models.CASCADE)
-    quantity = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    unit = models.CharField(max_length=50)
-    is_optional = models.BooleanField(default=False)
-    preparation_notes = models.CharField(max_length=200, blank=True)
-
-    class Meta:
-        unique_together = ('recipe', 'ingredient')
-        ordering = ['ingredient__category']
+    name = models.CharField(max_length=200)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1)
+    unit = models.CharField(max_length=20, choices=UNIT_CHOICES, blank=True)
+    notes = models.TextField(blank=True)
+    
+    # For meal DB ingredients that are stored as text
+    original_text = models.TextField(blank=True)
+    
+    # Ordering
+    order = models.IntegerField(default=0)
     
     def __str__(self):
-        return f"{self.recipe.name_english} - {self.ingredient.name_english}"
+        if self.unit:
+            return f"{self.quantity} {self.unit} {self.name}"
+        return f"{self.quantity} {self.name}"
+    
+    class Meta:
+        ordering = ['order', 'id']
