@@ -22,11 +22,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.conf import settings
 from emotions.models import EmotionLog
-from recipes.models import Recipe
-try:
-    from recipes.models import RecipeSuggestion
-except Exception:
-    RecipeSuggestion = None
+from recipes.models import Recipe, SavedRecipe
 from pantry.models import PantryItem, Ingredient
 from nutrition.models import MealPlan
 from users.models import User, UserProfile
@@ -156,24 +152,24 @@ def index(request):
 def view_meal(request, meal_id):
     """View full recipe details on your website"""
     meal = get_meal_details(meal_id)
-    
+
     if not meal:
         messages.error(request, 'Recipe not found!')
         return redirect('home')
-    
+
     # Parse tags from comma-separated string
     if meal.get('strTags'):
         meal['tags_list'] = [tag.strip() for tag in meal['strTags'].split(',') if tag.strip()]
     else:
         meal['tags_list'] = []
-    
+
     # Parse instructions from period-separated string into steps
     if meal.get('strInstructions'):
         steps = [step.strip() for step in meal['strInstructions'].split('.') if step.strip()]
         meal['instructions_list'] = steps
     else:
         meal['instructions_list'] = []
-    
+
     context = {'meal': meal}
     return render(request, 'app/view_meal.html', context)
 
@@ -351,18 +347,22 @@ def emotion_capture(request):
 def recipes(request):
     """Recipes page"""
     recipes_list = Recipe.objects.all()
-    
+
     # Search functionality
-    search_query = request.GET.get('search', '')
+    search_query = request.GET.get('search', '').strip()
     if search_query:
         recipes_list = recipes_list.filter(
-            Q(name__icontains=search_query) | 
-            Q(mood_category__icontains=search_query)
+            Q(name__icontains=search_query)
+            | Q(description__icontains=search_query)
+            | Q(emotion_tags__icontains=search_query)
+            | Q(meal_type__icontains=search_query)
+            | Q(country__icontains=search_query)
+            | Q(region__icontains=search_query)
         )
-    
+
     context = {
         'recipes': recipes_list,
-        'search_query': search_query
+        'search_query': search_query,
     }
     return render(request, 'app/recipes.html', context)
 
@@ -370,58 +370,132 @@ def recipes(request):
 def view_recipe(request, id):
     """View single recipe"""
     recipe = get_object_or_404(Recipe, id=id)
-    
-    context = {'recipe': recipe}
-    
-    if request.user.is_authenticated:
-        if RecipeSuggestion is not None:
-            context['is_saved'] = RecipeSuggestion.objects.filter(
-                user=request.user,
-                recipe=recipe
-            ).exists()
 
-            if request.method == 'POST' and request.POST.get('save_recipe'):
-                RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
-                messages.success(request, 'Recipe saved!')
+    context = {'recipe': recipe}
+
+    if request.user.is_authenticated:
+        context['is_saved'] = SavedRecipe.objects.filter(user=request.user, recipe=recipe).exists()
+
+        if request.method == 'POST':
+            if request.POST.get('save_recipe'):
+                SavedRecipe.objects.get_or_create(user=request.user, recipe=recipe)
+                messages.success(request, 'Recipe saved to your collection!')
                 return redirect('view_recipe', id=id)
-        else:
-            context['is_saved'] = False
-    
+            if request.POST.get('unsave_recipe'):
+                SavedRecipe.objects.filter(user=request.user, recipe=recipe).delete()
+                messages.success(request, 'Recipe removed from your saved collection.')
+                return redirect('view_recipe', id=id)
+    else:
+        context['is_saved'] = False
+
     return render(request, 'app/view_recipe.html', context)
 
 
 @login_required(login_url='login')
 def add_recipe(request):
-    """Add new recipe"""
+    """Add a new recipe using the current Recipe model schema."""
     if request.method == 'POST':
+        name = (request.POST.get('name') or '').strip()
+        instructions = (request.POST.get('instructions') or '').strip()
+        if not name:
+            messages.error(request, 'Recipe name is required.')
+            return render(request, 'app/add_recipe.html', {'form_data': request.POST})
+
+        def _int(value, default=0):
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return default
+
         recipe = Recipe.objects.create(
-            name=request.POST.get('name'),
-            mood_category=request.POST.get('mood_category'),
-            calories=int(request.POST.get('calories', 0)),
-            instructions=request.POST.get('instructions'),
-            image_url=request.POST.get('image_url', ''),
-            nutrition=json.loads(request.POST.get('nutrition', '{}'))
+            name=name,
+            description=(request.POST.get('description') or '').strip(),
+            instructions=instructions,
+            country=(request.POST.get('country') or '').strip(),
+            region=(request.POST.get('region') or '').strip(),
+            prep_time=_int(request.POST.get('prep_time'), 0),
+            cook_time=_int(request.POST.get('cook_time'), 0),
+            total_time=_int(request.POST.get('total_time'), 0),
+            difficulty=(request.POST.get('difficulty') or 'medium').strip() or 'medium',
+            servings=_int(request.POST.get('servings'), 4),
+            spice_level=(request.POST.get('spice_level') or 'medium').strip() or 'medium',
+            emotion_tags=(request.POST.get('emotion_tags') or '').strip(),
+            meal_type=(request.POST.get('meal_type') or '').strip(),
+            is_vegetarian=bool(request.POST.get('is_vegetarian')),
+            is_vegan=bool(request.POST.get('is_vegan')),
+            is_gluten_free=bool(request.POST.get('is_gluten_free')),
+            calories=_int(request.POST.get('calories'), 0),
+            protein=_int(request.POST.get('protein'), 0),
+            carbs=_int(request.POST.get('carbs'), 0),
+            fat=_int(request.POST.get('fat'), 0),
+            image_prompt=(request.POST.get('image_prompt') or '').strip(),
         )
+
+        # Optional simple ingredients input: one per line ("name | qty | unit")
+        ingredients_raw = (request.POST.get('ingredients') or '').strip()
+        if ingredients_raw:
+            from recipes.models import RecipeIngredient
+            for order, line in enumerate([l.strip() for l in ingredients_raw.splitlines() if l.strip()]):
+                parts = [p.strip() for p in line.split('|')]
+                ing_name = parts[0] if parts else ''
+                if not ing_name:
+                    continue
+                qty = 1
+                unit = ''
+                if len(parts) > 1 and parts[1]:
+                    try:
+                        qty = float(parts[1])
+                    except ValueError:
+                        qty = 1
+                if len(parts) > 2:
+                    unit = parts[2]
+                RecipeIngredient.objects.create(
+                    recipe=recipe,
+                    name=ing_name,
+                    quantity=qty,
+                    unit=unit,
+                    original_text=line,
+                    order=order,
+                )
+
         messages.success(request, 'Recipe added successfully!')
         return redirect('view_recipe', id=recipe.id)
-    
+
     return render(request, 'app/add_recipe.html')
 
 
 def recipe_suggestions(request):
     """Get recipe suggestions based on mood"""
     emotion = request.GET.get('emotion', '')
-    
+
+    recipes_list = Recipe.objects.all()
     if emotion:
-        recipes_list = Recipe.objects.filter(mood_category__icontains=emotion)
+        recipes_list = recipes_list.filter(
+            Q(emotion_tags__icontains=emotion) | Q(name__icontains=emotion) | Q(description__icontains=emotion)
+        )
     else:
-        recipes_list = Recipe.objects.all()[:5]
-    
+        recipes_list = recipes_list[:5]
+
     context = {
         'recipes': recipes_list,
         'emotion': emotion
     }
     return render(request, 'app/recipe_suggestions.html', context)
+
+
+@login_required(login_url='login')
+def saved_recipes(request):
+    """List recipes saved by the current user."""
+    saved = (
+        SavedRecipe.objects.filter(user=request.user)
+        .select_related('recipe')
+        .order_by('-created_at')
+    )
+    context = {
+        'saved_recipes': saved,
+        'recipes': [s.recipe for s in saved],
+    }
+    return render(request, 'app/saved_recipes.html', context)
 
 
 # ==================== PANTRY ====================
@@ -438,25 +512,42 @@ def pantry(request):
 
 @login_required(login_url='login')
 def add_pantry_item(request):
-    """Add item to pantry"""
+    """Add item to pantry."""
     if request.method == 'POST':
-        ingredient_name = request.POST.get('ingredient')
-        quantity = float(request.POST.get('quantity', 1))
-        expiry = request.POST.get('expiry', None)
-        
-        ingredient, created = Ingredient.objects.get_or_create(
-            name_english=ingredient_name
+        ingredient_name = (request.POST.get('ingredient') or '').strip()
+        if not ingredient_name:
+            messages.error(request, 'Ingredient name is required.')
+            return render(request, 'app/add_pantry_item.html', {'form_data': request.POST})
+
+        try:
+            quantity = float(request.POST.get('quantity') or 1)
+        except (TypeError, ValueError):
+            quantity = 1
+
+        unit = (request.POST.get('unit') or 'piece').strip() or 'piece'
+        expiry_date = request.POST.get('expiry_date') or None
+        location = (request.POST.get('location') or '').strip()
+        notes = (request.POST.get('notes') or '').strip()
+        category = (request.POST.get('category') or 'other').strip() or 'other'
+
+        ingredient, _ = Ingredient.objects.get_or_create(
+            name_english=ingredient_name,
+            defaults={'category': category},
         )
-        
+        # If ingredient existed but has default category and user provided one, leave as-is to avoid surprises.
+
         PantryItem.objects.create(
             user=request.user,
             ingredient=ingredient,
             quantity=quantity,
-            expiry=expiry if expiry else None
+            unit=unit,
+            expiry_date=expiry_date,
+            location=location,
+            notes=notes,
         )
         messages.success(request, f'Added {ingredient_name} to pantry!')
         return redirect('pantry')
-    
+
     return render(request, 'app/add_pantry_item.html')
 
 
@@ -491,31 +582,26 @@ def nutrition(request):
     """Nutrition page"""
     context = {}
     if request.user.is_authenticated:
-        if RecipeSuggestion is not None:
-            suggestions = RecipeSuggestion.objects.filter(user=request.user)
-            total_calories = sum(s.recipe.calories for s in suggestions) if suggestions.exists() else 0
-            context['total_calories'] = total_calories
-            context['meals_tracked'] = suggestions.count()
-        else:
-            context['total_calories'] = 0
-            context['meals_tracked'] = 0
-    
+        # Tracking persistence is being refactored; keep page functional with safe defaults.
+        context['total_calories'] = 0
+        context['meals_tracked'] = 0
+        context['tracking_note'] = 'Meal tracking history is being upgraded. You can still plan meals and save recipes.'
+    else:
+        context['total_calories'] = 0
+        context['meals_tracked'] = 0
+
     return render(request, 'app/nutrition.html', context)
 
 
 @login_required(login_url='login')
 def track_meal(request):
-    """Track meal"""
+    """Track meal (UI placeholder while tracking model is refactored)."""
     if request.method == 'POST':
-        # Create a recipe suggestion to track meal
-        recipe_id = request.POST.get('recipe_id')
-        recipe = get_object_or_404(Recipe, id=recipe_id)
-        if RecipeSuggestion is not None:
-            RecipeSuggestion.objects.get_or_create(user=request.user, recipe=recipe)
-        messages.success(request, 'Meal tracked!')
+        # Accept submission for UX continuity, but do not persist to a broken legacy model.
+        messages.info(request, 'Meal tracking is temporarily unavailable while this feature is being upgraded.')
         return redirect('nutrition')
-    
-    recipes_list = Recipe.objects.all()
+
+    recipes_list = Recipe.objects.all().order_by('name')[:200]
     context = {'recipes': recipes_list}
     return render(request, 'app/track_meal.html', context)
 
@@ -523,17 +609,18 @@ def track_meal(request):
 @login_required(login_url='login')
 def meal_plans(request):
     """Meal plans"""
-    plans = MealPlan.objects.filter(user=request.user) if request.user.is_authenticated else MealPlan.objects.all()
-    
+    plans = MealPlan.objects.filter(user=request.user).order_by('-created_at')
+
     if request.method == 'POST':
-        plan = MealPlan.objects.create(
+        MealPlan.objects.create(
             user=request.user,
-            date=request.POST.get('date'),
-            notes=request.POST.get('notes', '')
+            name=(request.POST.get('name') or '').strip(),
+            start_date=request.POST.get('start_date') or None,
+            end_date=request.POST.get('end_date') or None,
         )
         messages.success(request, 'Meal plan created!')
         return redirect('meal_plans')
-    
+
     context = {'plans': plans}
     return render(request, 'app/meal_plans.html', context)
 
@@ -547,17 +634,25 @@ def meal_planner(request):
     return render(request, 'app/meal_planner.html', {})
 
 
-@login_required
+@login_required(login_url='login')
 def user_dashboard(request):
-    """Display user's pantry ingredients and recipes made using them."""
-    pantry_items = PantryItem.objects.filter(user=request.user).select_related('ingredient')
+    """Display user's pantry ingredients and recipe suggestions based on pantry names."""
+    pantry_items = PantryItem.objects.filter(user=request.user, is_available=True).select_related('ingredient')
     pantry_ingredients = [item.ingredient for item in pantry_items]
 
-    # Fetch recipes that can be made using pantry ingredients
-    pantry_ingredient_ids = [item.ingredient.id for item in pantry_items]
-    recipes = Recipe.objects.filter(
-        ingredients__id__in=pantry_ingredient_ids
-    ).distinct()
+    # Match recipes by ingredient name overlap (RecipeIngredient stores names as text).
+    pantry_names = []
+    for item in pantry_items:
+        name = (item.ingredient.name_english or item.ingredient.name_nepali or '').strip().lower()
+        if name:
+            pantry_names.append(name)
+
+    recipes = Recipe.objects.none()
+    if pantry_names:
+        q = Q()
+        for name in pantry_names:
+            q |= Q(ingredients__name__icontains=name)
+        recipes = Recipe.objects.filter(q).distinct()[:20]
 
     context = {
         'pantry_ingredients': pantry_ingredients,
@@ -566,7 +661,6 @@ def user_dashboard(request):
     return render(request, 'app/user_dashboard.html', context)
 
 
-@login_required(login_url='login')
 @login_required(login_url='login')
 def onboard(request):
     """Web onboarding view: multi-step form for user preferences.

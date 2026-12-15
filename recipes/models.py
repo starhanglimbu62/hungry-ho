@@ -102,3 +102,28 @@ class RecipeIngredient(models.Model):
     
     class Meta:
         ordering = ['order', 'id']
+
+
+class SavedRecipe(models.Model):
+    """A user's bookmarked/saved recipe."""
+
+    user = models.ForeignKey(
+        'users.User',
+        on_delete=models.CASCADE,
+        related_name='saved_recipes',
+    )
+    recipe = models.ForeignKey(
+        Recipe,
+        on_delete=models.CASCADE,
+        related_name='saved_by',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'recipe'], name='unique_saved_recipe_per_user'),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} saved {self.recipe_id}"

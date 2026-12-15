@@ -1,4 +1,4 @@
-{% extends "app/base.html" %}
+﻿{% extends "app/base.html" %}
 
 {% block title %}Recipes - Hungry Ho{% endblock %}
 
@@ -7,24 +7,26 @@
     <!-- Header -->
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="text-4xl font-bold text-gray-800">🍳 Recipe Collection</h1>
-            <p class="text-gray-600 mt-2">Discover delicious recipes from around the world</p>
+            <h1 class="text-4xl font-bold text-gray-800">Recipe Collection</h1>
+            <p class="text-gray-600 mt-2">Discover recipes that match your mood and pantry</p>
         </div>
-        {% if user.is_authenticated %}
-            <a href="{% url 'add_recipe' %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold">
-                + Add Your Recipe
-            </a>
-        {% endif %}
+        <div class="flex gap-3">
+            {% if user.is_authenticated %}
+                <a href="{% url 'saved_recipes' %}" class="bg-yellow-500 hover:bg-yellow-600 text-black px-6 py-3 rounded-lg transition font-bold">
+                    Saved Recipes
+                </a>
+            {% endif %}
+        </div>
     </div>
-    
+
     <!-- Search Bar -->
     <div class="bg-white rounded-lg shadow-lg p-6">
         <form method="GET" class="flex gap-2">
-            <input type="text" name="search" value="{{ search_query }}" 
-                   placeholder="Search recipes... (e.g., Pasta, Chicken, Cake)"
+            <input type="text" name="search" value="{{ search_query }}"
+                   placeholder="Search recipes... (name, mood, cuisine, meal type)"
                    class="flex-1 px-4 py-3 border-2 border-green-200 rounded-lg focus:outline-none focus:border-green-600 transition">
             <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold">
-                🔍 Search
+                Search
             </button>
             {% if search_query %}
                 <a href="{% url 'recipes' %}" class="bg-gray-400 hover:bg-gray-500 text-white px-6 py-3 rounded-lg transition font-bold">
@@ -33,39 +35,35 @@
             {% endif %}
         </form>
     </div>
-    
+
     <!-- Recipe Grid -->
     {% if recipes %}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for recipe in recipes %}
                 <div class="bg-white border-2 border-green-100 hover:border-green-400 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition transform hover:scale-105">
-                    <!-- Image -->
-                    {% if recipe.image_url %}
-                        <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" class="w-full h-48 object-cover">
-                    {% else %}
-                        <div class="w-full h-48 bg-gradient-to-br from-green-200 to-yellow-200 flex items-center justify-center">
-                            <span class="text-4xl">🍽️</span>
-                        </div>
-                    {% endif %}
-                    
-                    <!-- Content -->
+                    <div class="w-full h-48 bg-gradient-to-br from-green-200 to-yellow-200 flex items-center justify-center">
+                        <span class="text-4xl">🍽️</span>
+                    </div>
+
                     <div class="p-4">
                         <h3 class="text-lg font-bold text-gray-800 mb-2">{{ recipe.name }}</h3>
-                        
-                        <!-- Info -->
-                        <div class="space-y-2 mb-4 text-sm">
-                            <p class="text-gray-600">
-                                <span class="font-semibold text-green-600">Mood:</span> {{ recipe.mood_category }}
-                            </p>
-                            <p class="text-gray-600">
-                                <span class="font-semibold text-green-600">Calories:</span> {{ recipe.calories }} kcal
-                            </p>
+
+                        <div class="space-y-1 mb-4 text-sm text-gray-600">
+                            {% if recipe.country or recipe.region %}
+                                <p><span class="font-semibold text-green-600">Cuisine:</span> {{ recipe.country }}{% if recipe.region %} / {{ recipe.region }}{% endif %}</p>
+                            {% endif %}
+                            {% if recipe.emotion_tags %}
+                                <p><span class="font-semibold text-green-600">Mood tags:</span> {{ recipe.emotion_tags }}</p>
+                            {% endif %}
+                            <p><span class="font-semibold text-green-600">Calories:</span> {{ recipe.calories }} kcal</p>
+                            {% if recipe.total_time %}
+                                <p><span class="font-semibold text-green-600">Time:</span> {{ recipe.total_time }} min</p>
+                            {% endif %}
                         </div>
-                        
-                        <!-- Button -->
-                        <a href="{% url 'view_recipe' recipe.id %}" 
+
+                        <a href="{% url 'view_recipe' recipe.id %}"
                            class="block w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-center py-2 rounded-lg transition font-medium">
-                            View Details →
+                            View Details
                         </a>
                     </div>
                 </div>
@@ -83,7 +81,7 @@
             </p>
             {% if search_query %}
                 <a href="{% url 'recipes' %}" class="text-green-600 hover:text-green-700 mt-4 inline-block font-medium">
-                    ← Back to all recipes
+                    Back to all recipes
                 </a>
             {% endif %}
         </div>

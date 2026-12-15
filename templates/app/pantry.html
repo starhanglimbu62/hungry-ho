@@ -1,28 +1,22 @@
-{% extends "app/base.html" %}
+﻿{% extends "app/base.html" %}
 
 {% block title %}Pantry - Hungry Ho{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
-    <!-- Header -->
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="text-4xl font-bold text-gray-800">🛒 Your Pantry</h1>
+            <h1 class="text-4xl font-bold text-gray-800">Your Pantry</h1>
             <p class="text-gray-600 mt-2">Manage your ingredients and inventory</p>
         </div>
         {% if user.is_authenticated %}
             <div class="flex gap-3">
-                <a href="{% url 'add_pantry_item' %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold">
-                    + Add Item
-                </a>
-                <a href="{% url 'shopping_list' %}" class="bg-yellow-500 hover:bg-yellow-600 text-black px-6 py-3 rounded-lg transition font-bold">
-                    🛍️ Shopping List
-                </a>
+                <a href="{% url 'add_pantry_item' %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold">+ Add Item</a>
+                <a href="{% url 'shopping_list' %}" class="bg-yellow-500 hover:bg-yellow-600 text-black px-6 py-3 rounded-lg transition font-bold">Shopping List</a>
             </div>
         {% endif %}
     </div>
-    
-    <!-- Items Table -->
+
     {% if items %}
         <div class="bg-white rounded-lg shadow-lg overflow-hidden">
             <table class="w-full">
@@ -30,6 +24,7 @@
                     <tr>
                         <th class="px-6 py-4 text-left font-bold">Ingredient</th>
                         <th class="px-6 py-4 text-left font-bold">Quantity</th>
+                        <th class="px-6 py-4 text-left font-bold">Location</th>
                         <th class="px-6 py-4 text-left font-bold">Expiry Date</th>
                         {% if user.is_authenticated %}
                             <th class="px-6 py-4 text-center font-bold">Action</th>
@@ -40,13 +35,11 @@
                     {% for item in items %}
                         <tr class="hover:bg-gray-50 transition">
                             <td class="px-6 py-4 font-semibold text-gray-800">{{ item.ingredient.name }}</td>
-                            <td class="px-6 py-4 text-gray-700">{{ item.quantity }}</td>
+                            <td class="px-6 py-4 text-gray-700">{{ item.quantity }} {{ item.unit }}</td>
+                            <td class="px-6 py-4 text-gray-700">{{ item.get_location_display|default:item.location|default:"-" }}</td>
                             <td class="px-6 py-4">
-                                {% if item.expiry %}
-                                    <span class="text-gray-700">{{ item.expiry|date:"M d, Y" }}</span>
-                                    {% if item.expiry|date:"Y-m-d" == today %}
-                                        <span class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">Expires Today!</span>
-                                    {% endif %}
+                                {% if item.expiry_date %}
+                                    <span class="text-gray-700">{{ item.expiry_date|date:"M d, Y" }}</span>
                                 {% else %}
                                     <span class="text-gray-500 italic">No expiry</span>
                                 {% endif %}
@@ -55,9 +48,7 @@
                                 <td class="px-6 py-4 text-center">
                                     <form method="POST" action="{% url 'remove_pantry_item' item.id %}" style="display: inline;">
                                         {% csrf_token %}
-                                        <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition font-medium text-sm">
-                                            Remove
-                                        </button>
+                                        <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition font-medium text-sm">Remove</button>
                                     </form>
                                 </td>
                             {% endif %}
@@ -68,13 +59,10 @@
         </div>
     {% else %}
         <div class="text-center py-16 bg-green-50 rounded-lg border-2 border-dashed border-green-300">
-            <span class="text-6xl mb-4 block">🛒</span>
             <p class="text-xl text-gray-700 font-medium">Your pantry is empty</p>
             <p class="text-gray-500 mt-2">Start adding ingredients to track your inventory</p>
             {% if user.is_authenticated %}
-                <a href="{% url 'add_pantry_item' %}" class="inline-block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold mt-4">
-                    Add Your First Item
-                </a>
+                <a href="{% url 'add_pantry_item' %}" class="inline-block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold mt-4">Add Your First Item</a>
             {% else %}
                 <p class="text-gray-600 mt-4"><a href="{% url 'login' %}" class="text-green-600 font-bold">Sign in</a> to manage pantry</p>
             {% endif %}

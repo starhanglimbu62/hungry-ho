@@ -48,9 +48,10 @@ urlpatterns = [
     
     # Recipes
     path('recipes/', views.recipes, name='recipes'),
+    path('recipes/saved/', views.saved_recipes, name='saved_recipes'),
     path('recipes/add/', views.add_recipe, name='add_recipe'),
     path('recipes/view/<int:id>/', views.view_recipe, name='view_recipe'),
-        path('recipes/meal/<str:meal_id>/', views.view_meal, name='view_meal'),
+    path('recipes/meal/<str:meal_id>/', views.view_meal, name='view_meal'),
     path('recipes/suggestions/', views.recipe_suggestions, name='recipe_suggestions'),
     
     # Pantry

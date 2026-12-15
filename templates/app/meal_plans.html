@@ -1,27 +1,33 @@
-{% extends "app/base.html" %}
+﻿{% extends "app/base.html" %}
 
 {% block title %}Meal Plans - Hungry Ho{% endblock %}
 
 {% block content %}
-<h2>📋 Meal Plans</h2>
+<h2>Meal Plans</h2>
 
 {% if user.is_authenticated %}
     <div style="margin-bottom: 2rem;">
         <form method="POST" style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px;">
             {% csrf_token %}
-            
+
             <h3 style="margin-bottom: 1rem;">Create New Meal Plan</h3>
-            
+
             <div class="form-group">
-                <label for="date">Date *</label>
-                <input type="date" id="date" name="date" required>
+                <label for="name">Plan Name</label>
+                <input type="text" id="name" name="name" placeholder="e.g. Weekday healthy plan">
             </div>
-            
-            <div class="form-group">
-                <label for="notes">Notes</label>
-                <textarea id="notes" name="notes" placeholder="Add notes about your meal plan..."></textarea>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" name="start_date">
+                </div>
+                <div class="form-group">
+                    <label for="end_date">End Date</label>
+                    <input type="date" id="end_date" name="end_date">
+                </div>
             </div>
-            
+
             <button type="submit" class="btn">Create Plan</button>
         </form>
     </div>
@@ -33,12 +39,17 @@
     <div class="grid">
         {% for plan in plans %}
             <div class="card">
-                <h4>{{ plan.date|date:"M d, Y" }}</h4>
-                {% if plan.notes %}
-                    <p style="color: #666; margin: 0.5rem 0;">{{ plan.notes }}</p>
-                {% else %}
-                    <p style="color: #999;">No notes</p>
-                {% endif %}
+                <h4>{{ plan.name|default:"Meal Plan" }}</h4>
+                <p style="color: #666; margin: 0.5rem 0;">
+                    {% if plan.start_date %}{{ plan.start_date|date:"M d, Y" }}{% else %}No start date{% endif %}
+                    {% if plan.end_date %} - {{ plan.end_date|date:"M d, Y" }}{% endif %}
+                </p>
+                <p style="color: #999; font-size: 0.9rem;">Created {{ plan.created_at|date:"M d, Y" }}</p>
+                <p style="margin-top: 0.5rem;">
+                    <span style="font-size: 0.85rem; padding: 0.2rem 0.5rem; border-radius: 999px; background: {% if plan.is_active %}#dcfce7{% else %}#f3f4f6{% endif %};">
+                        {% if plan.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </p>
             </div>
         {% endfor %}
     </div>

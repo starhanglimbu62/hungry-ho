@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Recipe, RecipeIngredient
+from .models import Recipe, RecipeIngredient, SavedRecipe
 
 
 class RecipeIngredientSerializer(serializers.ModelSerializer):
@@ -72,3 +72,19 @@ class RecipeDetailSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
+
+
+# Backward-compatible alias for older code paths still importing RecipeSerializer.
+RecipeSerializer = RecipeDetailSerializer
+
+
+class SavedRecipeSerializer(serializers.ModelSerializer):
+    recipe = RecipeDetailSerializer(read_only=True)
+    recipe_id = serializers.PrimaryKeyRelatedField(
+        queryset=Recipe.objects.all(), source="recipe", write_only=True
+    )
+
+    class Meta:
+        model = SavedRecipe
+        fields = ["id", "recipe", "recipe_id", "created_at"]
+        read_only_fields = ["id", "recipe", "created_at"]

@@ -1,59 +1,100 @@
-{% extends "app/base.html" %}
+﻿{% extends "app/base.html" %}
 
 {% block title %}{{ recipe.name }} - Hungry Ho{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 2rem;">
-    <h2>{{ recipe.name }}</h2>
-    <a href="{% url 'recipes' %}" class="btn btn-secondary">← Back</a>
+<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 2rem; gap: 1rem;">
+    <div>
+        <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">{{ recipe.name }}</h2>
+        <p style="color: #666;">
+            {% if recipe.country %}{{ recipe.country }}{% endif %}{% if recipe.region %} · {{ recipe.region }}{% endif %}
+            {% if recipe.difficulty %} · {{ recipe.get_difficulty_display }}{% endif %}
+        </p>
+    </div>
+    <a href="{% url 'recipes' %}" class="btn btn-secondary">Back</a>
 </div>
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
     <div>
-        {% if recipe.image_url %}
-            <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" 
-                 style="width: 100%; border-radius: 8px; margin-bottom: 1rem;">
-        {% else %}
-            <div style="background: #f8f9fa; padding: 3rem; border-radius: 8px; text-align: center; color: #999;">
-                No image available
-            </div>
+        <div style="width: 100%; min-height: 260px; border-radius: 8px; margin-bottom: 1rem; background: linear-gradient(135deg, #bbf7d0, #fef08a); display:flex; align-items:center; justify-content:center;">
+            <span style="font-size: 4rem;">🍽️</span>
+        </div>
+
+        {% if recipe.description %}
+        <div class="card">
+            <h3>Description</h3>
+            <p style="color: #555;">{{ recipe.description }}</p>
+        </div>
         {% endif %}
     </div>
-    
+
     <div>
         <div class="card">
             <h3>Recipe Information</h3>
-            <p><strong>Mood Category:</strong> {{ recipe.mood_category }}</p>
-            <p><strong>Calories:</strong> {{ recipe.calories }} kcal</p>
-            
-            {% if recipe.nutrition %}
-                <h4 style="margin-top: 1.5rem;">Nutrition</h4>
-                <ul style="list-style: none; padding: 0;">
-                    {% for key, value in recipe.nutrition.items %}
-                        <li style="padding: 0.25rem 0;">{{ key|title }}: {{ value }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-            
+            <p><strong>Mood tags:</strong> {{ recipe.emotion_tags|default:"—" }}</p>
+            <p><strong>Meal type:</strong> {{ recipe.meal_type|default:"—" }}</p>
+            <p><strong>Servings:</strong> {{ recipe.servings }}</p>
+            <p><strong>Prep time:</strong> {{ recipe.prep_time }} min</p>
+            <p><strong>Cook time:</strong> {{ recipe.cook_time }} min</p>
+            <p><strong>Total time:</strong> {{ recipe.total_time }} min</p>
+            <p><strong>Spice level:</strong> {{ recipe.get_spice_level_display }}</p>
+            <p><strong>Diet:</strong>
+                {% if recipe.is_vegetarian %}Vegetarian {% endif %}
+                {% if recipe.is_vegan %}Vegan {% endif %}
+                {% if recipe.is_gluten_free %}Gluten-free {% endif %}
+                {% if not recipe.is_vegetarian and not recipe.is_vegan and not recipe.is_gluten_free %}—{% endif %}
+            </p>
+
+            <h4 style="margin-top: 1.5rem;">Nutrition (per recipe estimate)</h4>
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                <li style="padding: 0.25rem 0;">Calories: {{ recipe.calories }} kcal</li>
+                <li style="padding: 0.25rem 0;">Protein: {{ recipe.protein }} g</li>
+                <li style="padding: 0.25rem 0;">Carbs: {{ recipe.carbs }} g</li>
+                <li style="padding: 0.25rem 0;">Fat: {{ recipe.fat }} g</li>
+            </ul>
+
             {% if user.is_authenticated %}
                 <form method="POST" style="margin-top: 1.5rem;">
                     {% csrf_token %}
-                    <input type="hidden" name="save_recipe" value="1">
                     {% if is_saved %}
-                        <button type="submit" class="btn" style="background: #28a745; width: 100%;">✓ Saved</button>
+                        <input type="hidden" name="unsave_recipe" value="1">
+                        <button type="submit" class="btn" style="background: #6b7280; width: 100%;">Remove from Saved</button>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #15803d;">✓ This recipe is in your saved collection.</p>
                     {% else %}
+                        <input type="hidden" name="save_recipe" value="1">
                         <button type="submit" class="btn" style="width: 100%;">Save Recipe</button>
                     {% endif %}
                 </form>
+            {% else %}
+                <p style="margin-top: 1.5rem; font-size: 0.9rem;">
+                    <a href="{% url 'login' %}" style="color: #16a34a; font-weight: 600;">Sign in</a> to save this recipe.
+                </p>
             {% endif %}
         </div>
     </div>
 </div>
 
-<div style="margin-top: 2rem;">
-    <h3>Instructions</h3>
-    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; white-space: pre-wrap;">
-        {{ recipe.instructions }}
+<div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+    <div>
+        <h3>Ingredients</h3>
+        <div style="background: #f8f9fa; padding: 1.25rem; border-radius: 8px;">
+            {% if recipe.ingredients.all %}
+                <ul style="margin: 0; padding-left: 1.25rem;">
+                    {% for ing in recipe.ingredients.all %}
+                        <li style="padding: 0.25rem 0;">
+                            {% if ing.quantity %}{{ ing.quantity }} {% endif %}{% if ing.unit %}{{ ing.unit }} {% endif %}{{ ing.name }}
+                            {% if ing.notes %}<span style="color:#666;"> ({{ ing.notes }})</span>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color: #666; margin: 0;">No ingredients listed.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div>
+        <h3>Instructions</h3>
+        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; white-space: pre-wrap;">{{ recipe.instructions|default:"No instructions provided." }}</div>
     </div>
 </div>
 {% endblock %}

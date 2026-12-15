@@ -1,47 +1,66 @@
-{% extends "app/base.html" %}
+﻿{% extends "app/base.html" %}
 
 {% block title %}Add Pantry Item - Hungry Ho{% endblock %}
 
 {% block content %}
 <div style="max-width: 600px; margin: 2rem auto;">
-    <h2>🛒 Add Item to Pantry</h2>
-    
+    <h2>Add Item to Pantry</h2>
+
     <form method="POST" style="margin-top: 2rem;">
         {% csrf_token %}
-        
+
         <div class="form-group">
             <label for="ingredient">Ingredient Name *</label>
-            <input type="text" id="ingredient" name="ingredient" required placeholder="e.g., Tomato, Chicken, Rice">
+            <input type="text" id="ingredient" name="ingredient" required placeholder="e.g., Tomato, Chicken, Rice" value="{{ form_data.ingredient|default:'' }}">
         </div>
-        
-        <div class="form-group">
-            <label for="quantity">Quantity *</label>
-            <input type="number" id="quantity" name="quantity" step="0.1" value="1" required placeholder="e.g., 2, 0.5">
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="quantity">Quantity *</label>
+                <input type="number" id="quantity" name="quantity" step="0.1" min="0" value="{{ form_data.quantity|default:'1' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="unit">Unit *</label>
+                <input type="text" id="unit" name="unit" value="{{ form_data.unit|default:'piece' }}" placeholder="e.g., kg, g, pcs, cup" required>
+            </div>
         </div>
-        
+
         <div class="form-group">
-            <label for="expiry">Expiry Date</label>
-            <input type="date" id="expiry" name="expiry">
+            <label for="expiry_date">Expiry Date</label>
+            <input type="date" id="expiry_date" name="expiry_date" value="{{ form_data.expiry_date|default:'' }}">
         </div>
-        
-        <div class="form-group">
-            <label for="category">Category *</label>
-            <select id="category" name="category" required>
-                <option value="">-- Select Category --</option>
-                <option value="Vegetables">Vegetables</option>
-                <option value="Fruits">Fruits</option>
-                <option value="Meat">Meat</option>
-                <option value="Dairy">Dairy</option>
-                <option value="Grains">Grains</option>
-                <option value="Other">Other</option>
-            </select>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="other">Other</option>
+                    <option value="vegetable">Vegetable</option>
+                    <option value="protein">Protein</option>
+                    <option value="grain">Grain</option>
+                    <option value="dairy">Dairy</option>
+                    <option value="spice">Spice</option>
+                    <option value="oil">Oil</option>
+                    <option value="sauce">Sauce</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <select id="location" name="location">
+                    <option value="">Select location</option>
+                    <option value="fridge">Fridge</option>
+                    <option value="freezer">Freezer</option>
+                    <option value="pantry">Pantry</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
         </div>
 
         <div class="form-group">
             <label for="notes">Notes</label>
-            <textarea id="notes" name="notes" rows="3" placeholder="Add any additional details about the item"></textarea>
+            <textarea id="notes" name="notes" rows="3" placeholder="Add any additional details about the item">{{ form_data.notes|default:'' }}</textarea>
         </div>
-        
+
         <button type="submit" class="btn" style="width: 100%;">Add to Pantry</button>
         <a href="{% url 'pantry' %}" class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem; text-align: center;">Cancel</a>
     </form>

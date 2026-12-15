@@ -91,44 +91,39 @@ class RecipeFilterTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         """Set up test recipes."""
-        # Create ingredients
-        ing_dal = Ingredient.objects.create(
-            name_english='Dal', name_nepali='दाल',
-            category='protein', calories_per_100g=100
-        )
-        ing_spinach = Ingredient.objects.create(
-            name_english='Spinach', name_nepali='पालक',
-            category='vegetable', calories_per_100g=23
-        )
-        ing_peanut = Ingredient.objects.create(
-            name_english='Peanut', name_nepali='मूंगफली',
-            category='protein', calories_per_100g=567
-        )
-        
-        # Create test recipe
+        # Create pantry ingredient records (not required by filter, but realistic)
+        Ingredient.objects.create(name_english='Dal', name_nepali='Dal', category='protein', calories_per_100g=100)
+        Ingredient.objects.create(name_english='Spinach', name_nepali='Spinach', category='vegetable', calories_per_100g=23)
+        Ingredient.objects.create(name_english='Peanut', name_nepali='Peanut', category='protein', calories_per_100g=567)
+
+        # Create test recipes using the current Recipe schema
         cls.recipe_dal = Recipe.objects.create(
-            name_english='Dal Bhat', name_nepali='दाल भात',
-            meal_type='lunch', cuisine_region='nepal',
-            difficulty_level='easy', calories=350
+            name='Dal Bhat',
+            meal_type='lunch',
+            country='Nepal',
+            difficulty='easy',
+            calories=350,
         )
-        cls.recipe_dal.ingredients.create(ingredient=ing_dal, quantity=200, unit='g')
-        
-        # Create spinach recipe
+        cls.recipe_dal.ingredients.create(name='Dal', quantity=200, unit='g', order=0)
+
         cls.recipe_spinach = Recipe.objects.create(
-            name_english='Palak Tarkari', name_nepali='पालक तरकारी',
-            meal_type='lunch', cuisine_region='nepal',
-            difficulty_level='medium', calories=100
+            name='Palak Tarkari',
+            meal_type='lunch',
+            country='Nepal',
+            difficulty='medium',
+            calories=100,
         )
-        cls.recipe_spinach.ingredients.create(ingredient=ing_spinach, quantity=300, unit='g')
-        
-        # Create peanut recipe
+        cls.recipe_spinach.ingredients.create(name='Spinach', quantity=300, unit='g', order=0)
+
         cls.recipe_peanut = Recipe.objects.create(
-            name_english='Peanut Soup', name_nepali='मूंगफली सूप',
-            meal_type='lunch', cuisine_region='nepal',
-            difficulty_level='easy', calories=400
+            name='Peanut Soup',
+            meal_type='lunch',
+            country='Nepal',
+            difficulty='easy',
+            calories=400,
         )
-        cls.recipe_peanut.ingredients.create(ingredient=ing_peanut, quantity=100, unit='g')
-    
+        cls.recipe_peanut.ingredients.create(name='Peanut', quantity=100, unit='g', order=0)
+
     def test_filter_by_allergies(self):
         """Test filtering out recipes with allergens."""
         user = User.objects.create_user(

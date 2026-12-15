@@ -3,7 +3,7 @@ import random
 from typing import List, Dict, Optional
 
 from django.utils import timezone
-from django.contrib.auth.models import User
+from django.conf import settings
 
 from recipes.models import Recipe
 from nutrition.models import MealPlan, MealPlanDay, Meal
@@ -20,32 +20,22 @@ class MealPlanGenerator:
 
     # Standard meal types in order
     MEAL_TYPES = ['breakfast', 'lunch', 'dinner']
-    MEAL_TYPE_RECIPE_FILTERS = {
-        'breakfast': {'recipe_type': 'breakfast'},
-        'lunch': {'recipe_type': 'lunch'},
-        'dinner': {'recipe_type': 'dinner'},
-    }
 
-    def __init__(self, user: Optional[User] = None):
+    def __init__(self, user=None):
         self.user = user
 
     def _get_recipe_candidates(self, meal_type: str, limit: int = 10) -> List[Recipe]:
         """Get candidate recipes for a given meal type.
-        
-        Filters by recipe_type if available, otherwise returns all recipes.
+
+        Uses Recipe.meal_type text matching when available; falls back to any recipes.
         """
-        qs = Recipe.objects.all().order_by('?')  # Random order
-        
-        # Filter by meal type if recipe_type field exists
-        filters = self.MEAL_TYPE_RECIPE_FILTERS.get(meal_type, {})
-        if filters:
-            qs = qs.filter(**filters)
-        
-        # If no results, return any recipes
-        if not qs.exists():
-            qs = Recipe.objects.all().order_by('?')
-        
-        return list(qs[:limit])
+        base_qs = Recipe.objects.all()
+        filtered = base_qs.filter(meal_type__icontains=meal_type).order_by('?')
+        if filtered.exists():
+            return list(filtered[:limit])
+
+        # Fallback: any recipes
+        return list(base_qs.order_by('?')[:limit])
 
     def _select_recipe(self, meal_type: str, exclude_recipes: List[int] = None) -> Optional[Recipe]:
         """Select a recipe for the given meal type, avoiding repetition."""
@@ -105,7 +95,7 @@ class MealPlanGenerator:
         # Persist to database if requested
         mealplan_id = None
         if persist and self.user:
-            mealplan = self._persist_meal_plan(plan_data)
+            mealplan = self._persist_meal_plan(plan_data, start_date=start_date, days=days)
             mealplan_id = mealplan.id if mealplan else None
 
         return {
@@ -113,29 +103,31 @@ class MealPlanGenerator:
             'mealplan_id': mealplan_id,
         }
 
-    def _persist_meal_plan(self, plan_data: List[Dict]) -> Optional[MealPlan]:
+    def _persist_meal_plan(self, plan_data: List[Dict], start_date: date = None, days: int = None) -> Optional[MealPlan]:
         """Create MealPlan and related objects in the database."""
         try:
-            # Create the MealPlan
             mealplan = MealPlan.objects.create(
                 user=self.user,
-                created_at=timezone.now(),
+                name=f"Meal plan ({start_date.isoformat()})" if start_date else "Meal plan",
+                start_date=start_date,
+                end_date=(start_date + timedelta(days=days - 1)) if (start_date and days) else None,
             )
 
-            # Create MealPlanDay and Meal objects
-            for day_data in plan_data:
+            for i, day_data in enumerate(plan_data, start=1):
                 day_obj = MealPlanDay.objects.create(
                     meal_plan=mealplan,
                     date=day_data['date'],
+                    day_number=i,
                 )
 
-                for meal_data in day_data.get('meals', []):
+                for order, meal_data in enumerate(day_data.get('meals', [])):
                     recipe = meal_data.get('recipe')
                     if recipe:
                         Meal.objects.create(
                             meal_plan_day=day_obj,
                             recipe=recipe,
                             meal_type=meal_data['meal_type'],
+                            order=order,
                         )
 
             return mealplan

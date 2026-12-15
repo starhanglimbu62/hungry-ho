@@ -1,38 +1,36 @@
-{% extends "app/base.html" %}
+﻿{% extends "app/base.html" %}
 
 {% block title %}Recipe Suggestions - Hungry Ho{% endblock %}
 
 {% block content %}
-<h2>🍳 Recipe Suggestions</h2>
-
-{% if emotion %}
-    <p style="color: #666; margin-bottom: 1rem;">Recipes for your <strong>{{ emotion }}</strong> mood:</p>
-{% else %}
-    <p style="color: #666; margin-bottom: 1rem;">Featured recipes:</p>
-{% endif %}
-
-{% if recipes %}
-    <div class="grid">
-        {% for recipe in recipes %}
-            <div class="card">
-                {% if recipe.image_url %}
-                    <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" 
-                         style="width: 100%; height: 150px; object-fit: cover; border-radius: 5px; margin-bottom: 1rem;">
-                {% endif %}
-                <h3>{{ recipe.name }}</h3>
-                <p style="color: #666;">
-                    <strong>Mood:</strong> {{ recipe.mood_category }}<br>
-                    <strong>Calories:</strong> {{ recipe.calories }} kcal
-                </p>
-                <a href="{% url 'view_recipe' recipe.id %}" class="btn" style="margin-top: 1rem; display: block; text-align: center;">View</a>
-            </div>
-        {% endfor %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800">Recipe Suggestions</h2>
+            {% if emotion %}
+                <p class="text-gray-600 mt-2">Recipes for your <strong>{{ emotion }}</strong> mood:</p>
+            {% else %}
+                <p class="text-gray-600 mt-2">Featured recipes:</p>
+            {% endif %}
+        </div>
+        <a href="{% url 'recipes' %}" class="text-green-700 hover:text-green-800 font-medium">Back to Recipes</a>
     </div>
-{% else %}
-    <div style="text-align: center; padding: 3rem; background: #f8f9fa; border-radius: 8px;">
-        <p style="color: #666;">No recipes found for this mood</p>
-    </div>
-{% endif %}
 
-<a href="{% url 'recipes' %}" class="btn" style="margin-top: 2rem;">Back to Recipes</a>
+    {% if recipes %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for recipe in recipes %}
+                <div class="bg-white border-2 border-green-100 rounded-lg overflow-hidden shadow p-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">{{ recipe.name }}</h3>
+                    <p class="text-sm text-gray-600 mb-1"><strong>Mood tags:</strong> {{ recipe.emotion_tags|default:"—" }}</p>
+                    <p class="text-sm text-gray-600 mb-4"><strong>Calories:</strong> {{ recipe.calories }} kcal</p>
+                    <a href="{% url 'view_recipe' recipe.id %}" class="block w-full bg-green-600 hover:bg-green-700 text-white text-center py-2 rounded-lg transition font-medium">View</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-12 bg-green-50 rounded-lg border-2 border-dashed border-green-300">
+            <p class="text-gray-700">No recipes found for this mood.</p>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

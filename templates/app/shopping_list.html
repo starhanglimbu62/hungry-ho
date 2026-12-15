@@ -1,9 +1,9 @@
-{% extends "app/base.html" %}
+﻿{% extends "app/base.html" %}
 
 {% block title %}Shopping List - Hungry Ho{% endblock %}
 
 {% block content %}
-<h2>🛍️ Shopping List</h2>
+<h2>Shopping List</h2>
 <p style="color: #666; margin-bottom: 2rem;">Items with low stock that need replenishment:</p>
 
 {% if shopping_list %}
@@ -19,10 +19,10 @@
             {% for item in shopping_list %}
                 <tr style="border-bottom: 1px solid #ddd;">
                     <td style="padding: 1rem;"><strong>{{ item.ingredient.name }}</strong></td>
-                    <td style="padding: 1rem;">{{ item.quantity }}</td>
+                    <td style="padding: 1rem;">{{ item.quantity }} {{ item.unit }}</td>
                     <td style="padding: 1rem;">
-                        {% if item.expiry %}
-                            {{ item.expiry|date:"M d, Y" }}
+                        {% if item.expiry_date %}
+                            {{ item.expiry_date|date:"M d, Y" }}
                         {% else %}
                             No expiry
                         {% endif %}

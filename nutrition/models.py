@@ -85,4 +85,5 @@ class Meal(models.Model):
         ordering = ['meal_plan_day', 'order']
     
     def __str__(self):
-        return f"{self.recipe.name_english} - {self.meal_type}"
+        recipe_name = getattr(self.recipe, 'name', None) or f"Recipe #{self.recipe_id}"
+        return f"{recipe_name} - {self.meal_type}"

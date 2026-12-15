@@ -1,0 +1,55 @@
+﻿{% extends "app/base.html" %}
+
+{% block title %}Saved Recipes - Hungry Ho{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">Saved Recipes</h1>
+            <p class="text-gray-600 mt-2">Your bookmarked recipes, all in one place.</p>
+        </div>
+        <a href="{% url 'recipes' %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition font-bold">
+            Browse Recipes
+        </a>
+    </div>
+
+    {% if saved_recipes %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for item in saved_recipes %}
+                {% with recipe=item.recipe %}
+                <div class="bg-white border-2 border-green-100 hover:border-green-400 rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition">
+                    <div class="w-full h-40 bg-gradient-to-br from-green-200 to-yellow-200 flex items-center justify-center">
+                        <span class="text-4xl">🍽️</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-lg font-bold text-gray-800 mb-1">{{ recipe.name }}</h3>
+                        <p class="text-sm text-gray-500 mb-2">Saved {{ item.created_at|date:"M d, Y" }}</p>
+                        <div class="text-sm text-gray-600 space-y-1 mb-4">
+                            {% if recipe.country %}<p><span class="font-semibold text-green-700">Cuisine:</span> {{ recipe.country }}</p>{% endif %}
+                            <p><span class="font-semibold text-green-700">Calories:</span> {{ recipe.calories }} kcal</p>
+                            {% if recipe.total_time %}<p><span class="font-semibold text-green-700">Time:</span> {{ recipe.total_time }} min</p>{% endif %}
+                        </div>
+                        <div class="flex gap-2">
+                            <a href="{% url 'view_recipe' recipe.id %}" class="flex-1 bg-green-600 hover:bg-green-700 text-white text-center py-2 rounded-lg transition font-medium">View</a>
+                            <form method="POST" action="{% url 'view_recipe' recipe.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="unsave_recipe" value="1">
+                                <button type="submit" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition" title="Remove">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-16 bg-green-50 rounded-lg border-2 border-dashed border-green-300">
+            <span class="text-6xl mb-4 block">🔖</span>
+            <p class="text-xl text-gray-700 font-medium">No saved recipes yet</p>
+            <p class="text-gray-500 mt-2">Save recipes you like and they'll show up here.</p>
+            <a href="{% url 'recipes' %}" class="mt-6 inline-block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition">Find recipes</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

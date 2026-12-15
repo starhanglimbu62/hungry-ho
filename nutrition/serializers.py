@@ -1,4 +1,4 @@
-from rest_framework import serializers
+﻿from rest_framework import serializers
 from .models import MealPlan, MealPlanDay, Meal
 
 
@@ -19,13 +19,6 @@ class MealPlanDaySerializer(serializers.ModelSerializer):
 class MealPlanSerializer(serializers.ModelSerializer):
     days = MealPlanDaySerializer(many=True, read_only=True)
 
-    class Meta:
-        model = MealPlan
-        fields = '__all__'
-from rest_framework import serializers
-from .models import MealPlan
-
-class MealPlanSerializer(serializers.ModelSerializer):
     class Meta:
         model = MealPlan
         fields = '__all__'
