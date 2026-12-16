@@ -17,6 +17,9 @@ import base64
 import binascii
 import io
 import logging
+import os
+import tempfile
+import threading
 from dataclasses import dataclass
 from typing import Optional
 
@@ -87,14 +90,36 @@ def _clamp_confidence(value: float) -> float:
     return max(0.0, min(1.0, float(value)))
 
 
+def _max_upload_bytes() -> int:
+    # Default 10MB; configurable via Django settings when available.
+    default = 10 * 1024 * 1024
+    try:
+        from django.conf import settings  # type: ignore
+
+        mb = int(getattr(settings, "EMOTION_MAX_UPLOAD_MB", 10))
+        if mb > 0:
+            return mb * 1024 * 1024
+    except Exception:
+        pass
+    return default
+
+
 def decode_image_base64(image_base64: str) -> bytes:
     """Decode a base64 image payload (optionally a data URL)."""
     if not image_base64 or not isinstance(image_base64, str):
         raise EmotionDetectionError("image_base64 is required")
 
     payload = image_base64.strip()
+    if not payload:
+        raise EmotionDetectionError("image_base64 is required")
     if "," in payload and payload.lower().startswith("data:"):
-        payload = payload.split(",", 1)[1]
+        header, payload = payload.split(",", 1)
+        # Only accept image data URLs.
+        if "image" not in header.lower():
+            raise EmotionDetectionError("Only image data URLs are supported")
+
+    # Remove whitespace/newlines that may be introduced by clients.
+    payload = "".join(payload.split())
 
     # Add padding if missing.
     padding = (-len(payload)) % 4
@@ -102,31 +127,43 @@ def decode_image_base64(image_base64: str) -> bytes:
         payload += "=" * padding
 
     try:
-        data = base64.b64decode(payload, validate=False)
+        data = base64.b64decode(payload, validate=True)
     except (binascii.Error, ValueError) as exc:
         raise EmotionDetectionError("Invalid base64 image data") from exc
 
     if not data:
         raise EmotionDetectionError("Empty image payload")
-    # Basic size guard (10MB)
-    if len(data) > 10 * 1024 * 1024:
-        raise EmotionDetectionError("Image is too large (max 10MB)")
+    max_bytes = _max_upload_bytes()
+    if len(data) > max_bytes:
+        max_mb = max(1, max_bytes // (1024 * 1024))
+        raise EmotionDetectionError(f"Image is too large (max {max_mb}MB)")
     return data
 
 
 def _load_image_gray(image_bytes: bytes):
     """Load image bytes into a grayscale numpy array."""
-    if Image is None or np is None:
-        raise EmotionDetectionError("Image processing dependencies are not installed (Pillow/numpy)")
-    try:
-        image = Image.open(io.BytesIO(image_bytes)).convert("L")
-    except (UnidentifiedImageError, OSError, ValueError) as exc:
-        raise EmotionDetectionError("Unsupported or corrupted image") from exc
+    # Prefer PIL for format support; fall back to OpenCV if available.
+    if Image is not None and np is not None:
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as img:
+                image = img.convert("L")
+                arr = np.array(image)
+            if arr.size == 0:
+                raise EmotionDetectionError("Image contains no data")
+            return arr
+        except EmotionDetectionError:
+            raise
+        except (UnidentifiedImageError, OSError, ValueError) as exc:
+            raise EmotionDetectionError("Unsupported or corrupted image") from exc
 
-    arr = np.array(image)
-    if arr.size == 0:
-        raise EmotionDetectionError("Image contains no data")
-    return arr
+    if cv2 is not None and np is not None:
+        arr = np.frombuffer(image_bytes, dtype=np.uint8)
+        img = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
+        if img is None:
+            raise EmotionDetectionError("Unsupported or corrupted image")
+        return img
+
+    raise EmotionDetectionError("Image processing dependencies are not installed (Pillow/numpy or OpenCV)")
 
 
 def detect_face(gray) -> tuple[Optional[tuple[int, int, int, int]], int]:
@@ -173,8 +210,6 @@ class FERPlusModel:
     """Lazy-loaded FER+ ONNX model for facial emotion recognition."""
 
     def __init__(self, model_path: Optional[str] = None):
-        import os
-
         default_dir = os.path.join(os.path.dirname(__file__), "..", "models")
         # Prefer Django-configured path when available.
         try:
@@ -192,63 +227,103 @@ class FERPlusModel:
         self.model_path = model_path or os.path.abspath(os.path.join(default_dir, "emotion-ferplus-8.onnx"))
         self._session = None
         self._input_name = None
+        self._lock = threading.Lock()
 
     @property
     def is_runtime_available(self) -> bool:
-        return ort is not None and cv2 is not None
+        return ort is not None and np is not None
 
     def _ensure_model(self) -> bool:
-        import os
-        import urllib.request
-
-        if os.path.exists(self.model_path):
+        if os.path.exists(self.model_path) and os.path.getsize(self.model_path) > 1024:
             return True
         os.makedirs(os.path.dirname(self.model_path), exist_ok=True)
+
+        timeout = 15
+        auto_download = True
+        try:
+            from django.conf import settings  # type: ignore
+            timeout = int(getattr(settings, "EMOTION_MODEL_DOWNLOAD_TIMEOUT", timeout))
+            auto_download = bool(getattr(settings, "EMOTION_MODEL_AUTO_DOWNLOAD", True))
+        except Exception:
+            pass
+
+        if not auto_download:
+            logger.info("Emotion model missing and auto-download disabled: %s", self.model_path)
+            return False
+
         for url in MODEL_URLS:
+            tmp_path = None
             try:
                 logger.info("Downloading FER+ emotion model from %s", url)
-                urllib.request.urlretrieve(url, self.model_path)
-                if os.path.exists(self.model_path) and os.path.getsize(self.model_path) > 1024:
+                fd, tmp_path = tempfile.mkstemp(prefix="emotion-model-", suffix=".onnx")
+                os.close(fd)
+                import urllib.request
+
+                with urllib.request.urlopen(url, timeout=timeout) as resp, open(tmp_path, "wb") as out:
+                    out.write(resp.read())
+                if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 1024:
+                    os.replace(tmp_path, self.model_path)
                     return True
             except Exception:
                 logger.warning("Could not download emotion model from %s", url)
-        return os.path.exists(self.model_path)
+            finally:
+                if tmp_path and os.path.exists(tmp_path) and tmp_path != self.model_path:
+                    try:
+                        os.remove(tmp_path)
+                    except OSError:
+                        pass
+        return os.path.exists(self.model_path) and os.path.getsize(self.model_path) > 1024
 
     def load(self) -> bool:
         if self._session is not None:
             return True
         if not self.is_runtime_available:
             return False
-        if not self._ensure_model():
-            return False
-        try:
-            self._session = ort.InferenceSession(
-                self.model_path,
-                providers=["CPUExecutionProvider"],
-            )
-            self._input_name = self._session.get_inputs()[0].name
-            return True
-        except Exception:
-            logger.exception("Failed to load FER+ ONNX model")
-            self._session = None
-            return False
+        with self._lock:
+            if self._session is not None:
+                return True
+            if not self._ensure_model():
+                return False
+            try:
+                self._session = ort.InferenceSession(
+                    self.model_path,
+                    providers=["CPUExecutionProvider"],
+                )
+                self._input_name = self._session.get_inputs()[0].name
+                return True
+            except Exception:
+                logger.exception("Failed to load FER+ ONNX model")
+                self._session = None
+                return False
 
     def predict(self, face_gray) -> Optional[EmotionResult]:
-        if not self.load() or self._session is None or np is None or cv2 is None:
+        if not self.load() or self._session is None or np is None:
             return None
         try:
-            resized = cv2.resize(face_gray, (64, 64), interpolation=cv2.INTER_AREA)
-            arr = resized.astype(np.float32)
-            # FER+ expects pixel values in [0, 255] for the common onnx model.
+            arr = face_gray
+            if cv2 is not None:
+                arr = cv2.resize(face_gray, (64, 64), interpolation=cv2.INTER_AREA)
+            else:
+                # Minimal fallback resize using numpy if PIL gave us an array.
+                if hasattr(arr, "shape") and arr.shape[:2] != (64, 64):
+                    # Nearest-neighbor resize without extra deps.
+                    row_idx = (np.linspace(0, arr.shape[0] - 1, 64)).astype(int)
+                    col_idx = (np.linspace(0, arr.shape[1] - 1, 64)).astype(int)
+                    arr = arr[np.ix_(row_idx, col_idx)]
+
+            arr = arr.astype(np.float32)
             if arr.max() <= 1.0:
                 arr = arr * 255.0
             tensor = arr[np.newaxis, np.newaxis, :, :]
             outputs = self._session.run(None, {self._input_name: tensor})
             logits = np.array(outputs[0]).reshape(-1)
+            if logits.size != len(EMOTION_LABELS):
+                logger.warning("Unexpected FER+ output size: %s", logits.size)
+                return None
             exps = np.exp(logits - np.max(logits))
             probs = exps / exps.sum()
             idx = int(np.argmax(probs))
-            label = EMOTION_LABELS[idx] if idx < len(EMOTION_LABELS) else "neutral"
+            label = EMOTION_LABELS[idx]
             confidence = _clamp_confidence(float(probs[idx]))
             return EmotionResult(
                 emotion=label.capitalize(),

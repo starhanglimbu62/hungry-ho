@@ -12,9 +12,10 @@ from __future__ import annotations
 import logging
 
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 from .models import EmotionLog
 from .serializers import EmotionLogSerializer
@@ -23,8 +24,22 @@ from .services.detector import EmotionDetectionError, analyze_emotion as detect_
 logger = logging.getLogger(__name__)
 
 
+class EmotionAnalyzeAnonThrottle(AnonRateThrottle):
+    scope = "emotion_analyze"
+
+
+class EmotionAnalyzeUserThrottle(UserRateThrottle):
+    scope = "emotion_analyze"
+
+
+def _confidence_percent(value: float) -> int:
+    # Detector returns 0..1 confidence ratio.
+    return max(0, min(100, int(round(float(value) * 100))))
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@throttle_classes([EmotionAnalyzeAnonThrottle, EmotionAnalyzeUserThrottle])
 def analyze_emotion_view(request):
     image_base64 = request.data.get("image_base64") or request.data.get("image")
     if not image_base64:
@@ -45,13 +60,13 @@ def analyze_emotion_view(request):
         )
 
     payload = result.as_dict()
+    confidence_pct = _confidence_percent(payload["confidence"])
 
     if request.user.is_authenticated:
         log = EmotionLog.objects.create(
             user=request.user,
             emotion=payload["emotion"],
-            # store as percentage for compatibility with existing integer-like values
-            confidence=round(payload["confidence"] * 100, 2),
+            confidence=confidence_pct,
         )
         data = EmotionLogSerializer(log).data
         data.update(
@@ -59,6 +74,8 @@ def analyze_emotion_view(request):
                 "face_detected": payload["face_detected"],
                 "source": payload["source"],
                 "confidence_ratio": payload["confidence"],
+                "confidence": confidence_pct,
+                "saved": True,
             }
         )
         return Response(data, status=status.HTTP_201_CREATED)
@@ -66,7 +83,7 @@ def analyze_emotion_view(request):
     return Response(
         {
             "emotion": payload["emotion"],
-            "confidence": round(payload["confidence"] * 100, 2),
+            "confidence": confidence_pct,
             "confidence_ratio": payload["confidence"],
             "face_detected": payload["face_detected"],
             "source": payload["source"],

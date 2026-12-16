@@ -8,7 +8,7 @@ class EmotionLog(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     emotion = models.CharField(max_length=50)
     # Confidence as percentage (0-100).
-    confidence = models.FloatField(default=0)
+    confidence = models.IntegerField(default=0)
     timestamp = models.DateTimeField(auto_now_add=True)
     image_url = models.URLField(blank=True)
 
@@ -19,6 +19,5 @@ class EmotionLog(models.Model):
         return f"{self.user_id}:{self.emotion} ({self.confidence}%)"
 
     @property
-    def confidence_percent(self) -> float:
-        value = float(self.confidence or 0)
-        return value * 100 if 0 <= value <= 1 else value
+    def confidence_percent(self) -> int:
+        return int(self.confidence or 0)

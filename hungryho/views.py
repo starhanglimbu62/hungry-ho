@@ -267,54 +267,75 @@ def profile(request):
 
 # ==================== EMOTIONS ====================
 def emotions(request):
-    """Emotions page"""
+    """Emotions page."""
     if request.user.is_authenticated:
         emotion_logs = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')
+        context = {
+            'emotion_logs': emotion_logs[:20],
+            'emotions': emotion_logs[:20],
+            'emotions_count': emotion_logs.count(),
+            'recent_emotions': emotion_logs[:10],
+            'happy_count': emotion_logs.filter(emotion__icontains='happy').count(),
+            'sad_count': emotion_logs.filter(emotion__icontains='sad').count(),
+            'calm_count': emotion_logs.filter(emotion__icontains='neutral').count() + emotion_logs.filter(emotion__icontains='calm').count(),
+        }
     else:
-        emotion_logs = EmotionLog.objects.all().order_by('-timestamp')[:10]
-    
-    context = {'emotion_logs': emotion_logs}
+        context = {
+            'emotion_logs': [],
+            'emotions': [],
+            'emotions_count': 0,
+            'recent_emotions': [],
+            'happy_count': 0,
+            'sad_count': 0,
+            'calm_count': 0,
+        }
     return render(request, 'app/emotions.html', context)
 
 
 @login_required(login_url='login')
 def add_emotion(request):
-    """Add emotion log"""
+    """Add manual emotion log (fallback when camera is unavailable)."""
     if request.method == 'POST':
-        emotion = request.POST.get('emotion')
-        confidence = int(request.POST.get('confidence', 75))
-        
+        emotion = (request.POST.get('emotion') or '').strip()
+        intensity = request.POST.get('intensity')
+        try:
+            raw = float(intensity) if intensity is not None and str(intensity).strip() != '' else 5
+            confidence = max(0, min(100, int(round(raw * 10)))) if raw <= 10 else max(0, min(100, int(round(raw))))
+        except (TypeError, ValueError):
+            confidence = 50
+
+        if not emotion:
+            messages.error(request, 'Please select an emotion.')
+            return redirect('add_emotion')
+
         EmotionLog.objects.create(
             user=request.user,
             emotion=emotion,
-            confidence=confidence
+            confidence=confidence,
         )
-        messages.success(request, f'Emotion logged: {emotion}')
+        messages.success(request, 'Emotion logged successfully!')
         return redirect('emotions')
-    
-    emotions_list = ['Happy', 'Sad', 'Angry', 'Calm', 'Excited', 'Tired', 'Neutral']
-    context = {'emotions': emotions_list}
-    return render(request, 'app/add_emotion.html', context)
+
+    return render(request, 'app/add_emotion.html')
 
 
 @login_required(login_url='login')
 def emotion_history(request):
-    """Emotion history analytics"""
+    """Emotion history analytics."""
     emotion_logs = EmotionLog.objects.filter(user=request.user).order_by('-timestamp')
-    
-    # Statistics
+
     total = emotion_logs.count()
     happy_count = emotion_logs.filter(emotion__icontains='happy').count()
     sad_count = emotion_logs.filter(emotion__icontains='sad').count()
-    calm_count = emotion_logs.filter(emotion__icontains='calm').count()
-    
+    calm_count = emotion_logs.filter(emotion__icontains='neutral').count() + emotion_logs.filter(emotion__icontains='calm').count()
+
     context = {
         'emotion_logs': emotion_logs[:20],
         'stats': {
             'total': total,
             'happy': happy_count,
             'sad': sad_count,
-            'calm': calm_count
+            'calm': calm_count,
         }
     }
     return render(request, 'app/emotion_history.html', context)

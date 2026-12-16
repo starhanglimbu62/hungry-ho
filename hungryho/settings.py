@@ -187,6 +187,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": os.getenv("THROTTLE_ANON", "100/hour"),
         "user": os.getenv("THROTTLE_USER", "1000/hour"),
+        "emotion_analyze": os.getenv("THROTTLE_EMOTION_ANALYZE", "60/min"),
     },
 }
 
@@ -250,6 +251,8 @@ REFERRER_POLICY = "same-origin"
 # Emotion detection config
 EMOTION_MODEL_PATH = os.getenv("EMOTION_MODEL_PATH", str(BASE_DIR / "emotions" / "models" / "emotion-ferplus-8.onnx"))
 EMOTION_MAX_UPLOAD_MB = int(os.getenv("EMOTION_MAX_UPLOAD_MB", "10"))
+EMOTION_MODEL_AUTO_DOWNLOAD = env_bool("EMOTION_MODEL_AUTO_DOWNLOAD", True)
+EMOTION_MODEL_DOWNLOAD_TIMEOUT = int(os.getenv("EMOTION_MODEL_DOWNLOAD_TIMEOUT", "15"))
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
