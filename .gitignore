@@ -1,62 +1,45 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# General
-*.pyc
-*.pyo
-*.db
+# Python / Django
 __pycache__/
-.DS_Store
-.env
-*.pem
+*.py[cod]
+*.db
+*.sqlite3
+*.log
+*.orig
 *.bak
 *.swp
+.DS_Store
 
-# Django/Backend
+# Env / secrets
+.env
+.env*.local
+*.pem
+*.key
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+
+# Local runtime artifacts
 venv/
 env/
+.venv/
 media/
 staticfiles/
-*.sqlite3
-migrations/
-*.orig.*
+logs/
+db.sqlite3.backup_*
 
-# React Native/Mobile
+# Node / Expo (if mobile workspace is used)
 node_modules/
 .expo/
 dist/
 web-build/
 expo-env.d.ts
-
-# Native
-.kotlin/
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-
-# Metro
 .metro-health-check*
-
-# debug
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-
-# local env files
-.env*.local
-
-# typescript
 *.tsbuildinfo
-
-app-example
-
-# generated native folders
+.kotlin/
 /ios
 /android
-
-# Ignore archived or removed linux shell scripts (top-level)
-run_app.sh
-quick_start.sh
-manage.sh
-deploy_production.sh
+app-example

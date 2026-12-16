@@ -4,72 +4,155 @@
 
 {% block content %}
 <div class="max-w-3xl mx-auto p-6 bg-white rounded-lg shadow">
-  <h2 class="text-2xl font-bold mb-4">Capture Emotion (Webcam)</h2>
+  <h2 class="text-2xl font-bold mb-2">Facial Emotion Detection</h2>
+  <p class="text-sm text-gray-600 mb-4">Use your webcam to detect your current mood. We analyze the face locally on the server using an ONNX emotion recognition model.</p>
 
-  <video id="video" width="480" height="360" autoplay style="border:1px solid #ddd; background:#000"></video>
-  <canvas id="canvas" width="480" height="360" style="display:none"></canvas>
+  <div class="grid md:grid-cols-2 gap-4 items-start">
+    <div>
+      <video id="video" width="480" height="360" autoplay playsinline muted class="w-full rounded border border-gray-200 bg-black"></video>
+      <canvas id="canvas" width="480" height="360" class="hidden"></canvas>
+      <div class="mt-4 flex gap-2 flex-wrap">
+        <button id="startBtn" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded" type="button">Start Webcam</button>
+        <button id="captureBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded disabled:opacity-50" type="button" disabled>Capture &amp; Analyze</button>
+        <button id="stopBtn" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded hidden" type="button">Stop</button>
+      </div>
+      <p id="cameraStatus" class="mt-2 text-sm text-gray-500">Camera is off.</p>
+    </div>
 
-  <div class="mt-4 flex gap-2">
-    <button id="startBtn" class="px-4 py-2 bg-green-600 text-white rounded">Start Webcam</button>
-    <button id="captureBtn" class="px-4 py-2 bg-blue-600 text-white rounded">Capture & Analyze</button>
+    <div>
+      <div id="result" class="p-4 bg-gray-50 rounded border border-gray-200 min-h-[120px]">
+        <p class="text-gray-500">No analysis yet.</p>
+      </div>
+      <div id="suggestions" class="mt-4"></div>
+      <div class="mt-4 text-xs text-gray-500">
+        <p><strong>Privacy:</strong> the snapshot is used for emotion detection. If you are logged in, the detected emotion is saved to your history.</p>
+      </div>
+    </div>
   </div>
-
-  <div id="result" class="mt-4"></div>
-  <div id="suggestions" class="mt-4"></div>
 </div>
 
 <script>
-async function startWebcam() {
-  const video = document.getElementById('video');
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-    video.srcObject = stream;
-    return true;
-  } catch (err) {
-    alert('Unable to access webcam: ' + err.message);
-    return false;
-  }
-}
-
-async function captureAndAnalyze() {
+(function () {
   const video = document.getElementById('video');
   const canvas = document.getElementById('canvas');
-  const ctx = canvas.getContext('2d');
-  canvas.width = video.videoWidth || 480;
-  canvas.height = video.videoHeight || 360;
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-  const dataUrl = canvas.toDataURL('image/jpeg');
-  const base64 = dataUrl.split(',')[1];
-
+  const startBtn = document.getElementById('startBtn');
+  const captureBtn = document.getElementById('captureBtn');
+  const stopBtn = document.getElementById('stopBtn');
   const resultEl = document.getElementById('result');
-  resultEl.innerText = 'Analyzing...';
+  const suggestionsEl = document.getElementById('suggestions');
+  const cameraStatus = document.getElementById('cameraStatus');
+  let stream = null;
 
-  try {
-    const resp = await fetch('/api/emotions/analyze/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image_base64: base64 })
-    });
-    const data = await resp.json();
-    if (data.error) {
-      resultEl.innerText = 'Error: ' + (data.error || JSON.stringify(data));
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+
+  function setStatus(msg, isError) {
+    cameraStatus.textContent = msg;
+    cameraStatus.className = 'mt-2 text-sm ' + (isError ? 'text-red-600' : 'text-gray-500');
+  }
+
+  async function startWebcam() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera API is not available in this browser.');
+      }
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      video.srcObject = stream;
+      captureBtn.disabled = false;
+      stopBtn.classList.remove('hidden');
+      startBtn.textContent = 'Restart Webcam';
+      setStatus('Camera is on. Position your face in frame and capture.');
+    } catch (err) {
+      setStatus('Unable to access webcam: ' + err.message, true);
+    }
+  }
+
+  function stopWebcam() {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    video.srcObject = null;
+    captureBtn.disabled = true;
+    stopBtn.classList.add('hidden');
+    startBtn.textContent = 'Start Webcam';
+    setStatus('Camera is off.');
+  }
+
+  function renderResult(data) {
+    const emotion = data.emotion || 'Unknown';
+    const confidence = typeof data.confidence === 'number' ? data.confidence : null;
+    const confText = confidence !== null ? (confidence.toFixed(1) + '%') : 'n/a';
+    const face = data.face_detected === false ? 'No clear face detected (best effort).' : 'Face detected.';
+    const source = data.source ? `Source: ${data.source}` : '';
+    const saved = data.saved === false ? 'Not saved (log in to keep history).' : (data.id ? 'Saved to your emotion history.' : '');
+
+    resultEl.innerHTML = `
+      <p class="text-sm text-gray-500 mb-1">Detected emotion</p>
+      <p class="text-3xl font-bold text-green-700">${emotion}</p>
+      <p class="mt-2 text-gray-700"><strong>Confidence:</strong> ${confText}</p>
+      <p class="mt-1 text-sm text-gray-600">${face}</p>
+      ${source ? `<p class="mt-1 text-xs text-gray-500">${source}</p>` : ''}
+      ${saved ? `<p class="mt-2 text-xs text-gray-500">${saved}</p>` : ''}
+    `;
+
+    const emotionParam = encodeURIComponent(emotion);
+    suggestionsEl.innerHTML = `
+      <a href="/recipes/suggestions/?emotion=${emotionParam}" class="inline-block px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-black rounded font-medium">
+        View recipe suggestions for ${emotion}
+      </a>
+    `;
+  }
+
+  async function captureAndAnalyze() {
+    if (!stream) {
+      setStatus('Start the webcam first.', true);
       return;
     }
 
-    resultEl.innerHTML = `<strong>Detected emotion:</strong> ${data.emotion || data.detected_emotion || JSON.stringify(data)}`;
+    const width = video.videoWidth || 480;
+    const height = video.videoHeight || 360;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const base64 = dataUrl.split(',')[1];
 
-    // Optionally fetch recipe suggestions
-    const sugResp = await fetch(`/recipes/suggestions/?emotion=${encodeURIComponent(data.emotion || '')}`);
-    const sugHtml = await sugResp.text();
-    // If server returns HTML (template), show link to suggestions page
-    document.getElementById('suggestions').innerHTML = `<a href="/recipes/suggestions/?emotion=${encodeURIComponent(data.emotion || '')}" class="text-sm text-blue-600">View recipe suggestions for ${data.emotion}</a>`;
-  } catch (err) {
-    resultEl.innerText = 'Failed to analyze: ' + err.message;
+    resultEl.innerHTML = '<p class="text-gray-600">Analyzing face...</p>';
+    suggestionsEl.innerHTML = '';
+    captureBtn.disabled = true;
+
+    try {
+      const resp = await fetch('/api/emotions/analyze/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ image_base64: base64 })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || 'Analysis failed');
+      }
+      renderResult(data);
+    } catch (err) {
+      resultEl.innerHTML = `<p class="text-red-600">Failed to analyze: ${err.message}</p>`;
+    } finally {
+      captureBtn.disabled = !stream;
+    }
   }
-}
 
-document.getElementById('startBtn').addEventListener('click', startWebcam);
-document.getElementById('captureBtn').addEventListener('click', captureAndAnalyze);
+  startBtn.addEventListener('click', startWebcam);
+  captureBtn.addEventListener('click', captureAndAnalyze);
+  stopBtn.addEventListener('click', stopWebcam);
+  window.addEventListener('beforeunload', stopWebcam);
+})();
 </script>
-
 {% endblock %}

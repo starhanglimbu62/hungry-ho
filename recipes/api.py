@@ -1,36 +1,42 @@
-﻿from rest_framework import viewsets, filters, permissions, status
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django_filters.rest_framework import DjangoFilterBackend
 
 from .models import Recipe
-from pantry.models import Ingredient
-from .serializers import RecipeListSerializer, RecipeDetailSerializer, IngredientSerializer
+from .serializers import RecipeDetailSerializer, RecipeListSerializer
 
 
-class RecipeViewSet(viewsets.ModelViewSet):
-    queryset = Recipe.objects.all().order_by('-id')
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+class RecipeViewSet(viewsets.ReadOnlyModelViewSet):
+    """Read-only recipe API aligned with the current Recipe model."""
+
+    queryset = Recipe.objects.all().order_by("name")
+    permission_classes = [permissions.AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['meal_type', 'cuisine_region', 'difficulty_level', 'recipe_type']
-    search_fields = ['name_english', 'name_nepali', 'description', 'cooking_instructions']
-    ordering_fields = ['popularity_score', 'calories', 'preparation_time_minutes']
+    filterset_fields = [
+        "difficulty",
+        "country",
+        "region",
+        "is_vegetarian",
+        "is_vegan",
+        "is_gluten_free",
+        "spice_level",
+    ]
+    search_fields = ["name", "description", "instructions", "emotion_tags", "meal_type", "country", "region"]
+    ordering_fields = ["name", "calories", "total_time", "created_at"]
 
     def get_serializer_class(self):
-        if self.action == 'list':
+        if self.action == "list":
             return RecipeListSerializer
         return RecipeDetailSerializer
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=["get"], permission_classes=[permissions.AllowAny])
     def discover(self, request):
         qs = self.filter_queryset(self.get_queryset())
-        serializer = RecipeListSerializer(qs[:20], many=True)
+        limit = request.query_params.get("limit")
+        try:
+            limit_n = max(1, min(int(limit), 50)) if limit else 20
+        except ValueError:
+            limit_n = 20
+        serializer = RecipeListSerializer(qs[:limit_n], many=True)
         return Response(serializer.data)
-
-
-class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Ingredient.objects.all().order_by('name_english')
-    serializer_class = IngredientSerializer
-    filter_backends = [filters.SearchFilter]
-    search_fields = ['name_english', 'name_nepali']
-
