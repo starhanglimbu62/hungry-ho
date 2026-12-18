@@ -34,22 +34,23 @@ class EmotionAnalyzeUserThrottle(UserRateThrottle):
 
 def _confidence_percent(value: float) -> int:
     # Detector returns 0..1 confidence ratio.
-    return max(0, min(100, int(round(float(value) * 100))))
+    try:
+        return max(0, min(100, int(round(float(value) * 100))))
+    except (TypeError, ValueError):
+        return 0
 
 
-@api_view(["POST"])
-@permission_classes([AllowAny])
-@throttle_classes([EmotionAnalyzeAnonThrottle, EmotionAnalyzeUserThrottle])
-def analyze_emotion_view(request):
+def analyze_emotion_request(request):
+    """Core emotion-analysis handler used by both function and class views."""
     image_base64 = request.data.get("image_base64") or request.data.get("image")
-    if not image_base64:
+    if not isinstance(image_base64, str) or not image_base64.strip():
         return Response(
             {"error": "image_base64 is required"},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
     try:
-        result = detect_emotion(image_base64)
+        result = detect_emotion(image_base64).as_dict()
     except EmotionDetectionError as exc:
         return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
     except Exception:
@@ -59,21 +60,20 @@ def analyze_emotion_view(request):
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
-    payload = result.as_dict()
-    confidence_pct = _confidence_percent(payload["confidence"])
+    confidence_pct = _confidence_percent(result.get("confidence", 0))
 
-    if request.user.is_authenticated:
+    if getattr(request, "user", None) and request.user.is_authenticated:
         log = EmotionLog.objects.create(
             user=request.user,
-            emotion=payload["emotion"],
+            emotion=result.get("emotion", "Neutral"),
             confidence=confidence_pct,
         )
         data = EmotionLogSerializer(log).data
         data.update(
             {
-                "face_detected": payload["face_detected"],
-                "source": payload["source"],
-                "confidence_ratio": payload["confidence"],
+                "face_detected": bool(result.get("face_detected")),
+                "source": result.get("source", "unknown"),
+                "confidence_ratio": result.get("confidence", 0.0),
                 "confidence": confidence_pct,
                 "saved": True,
             }
@@ -82,16 +82,23 @@ def analyze_emotion_view(request):
 
     return Response(
         {
-            "emotion": payload["emotion"],
+            "emotion": result.get("emotion", "Neutral"),
             "confidence": confidence_pct,
-            "confidence_ratio": payload["confidence"],
-            "face_detected": payload["face_detected"],
-            "source": payload["source"],
+            "confidence_ratio": result.get("confidence", 0.0),
+            "face_detected": bool(result.get("face_detected")),
+            "source": result.get("source", "unknown"),
             "saved": False,
             "message": "Login to save emotion history.",
         },
         status=status.HTTP_200_OK,
     )
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([EmotionAnalyzeAnonThrottle, EmotionAnalyzeUserThrottle])
+def analyze_emotion_view(request):
+    return analyze_emotion_request(request)
 
 
 # Backwards-compatible name (urls.py imports analyze_emotion)

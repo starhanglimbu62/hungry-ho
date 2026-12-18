@@ -1,25 +1,22 @@
-import base64
-import os
 from django.test import TestCase
-from django.conf import settings
+
+from .services.detector import get_model
 
 
 class EmotionModelTests(TestCase):
-    def test_model_available_and_predict(self):
-        """Basic smoke test for EmotionModel (will skip if onnxruntime or model missing).
+    def test_model_loads_or_skips_cleanly(self):
+        """Smoke test: model loader should not crash; prediction is optional in CI/dev."""
+        model = get_model()
+        loaded = model.load()
+        if not loaded:
+            self.skipTest("FER+ model/runtime not available in this environment")
 
-        The test will load a small example image shipped with tests (if present) and assert the API returns a JSON payload.
-        """
-        from .model import get_default_model
-        model = get_default_model()
+        # Minimal 64x64 grayscale input
+        import numpy as np
 
-        # check availability
-        if not model.load():
-            self.skipTest('ONNX model or runtime not available')
-
-        # Use a tiny sample image (blank) to exercise path
-        img = open(os.path.join(settings.BASE_DIR, 'static', 'images', 'logo.png'), 'rb').read()
-        out = model.predict(img)
-        self.assertIsNotNone(out)
-        self.assertIn('emotion', out)
-        self.assertIn('confidence', out)
+        face = np.zeros((64, 64), dtype=np.uint8)
+        result = model.predict(face)
+        self.assertIsNotNone(result)
+        data = result.as_dict()
+        self.assertIn("emotion", data)
+        self.assertIn("confidence", data)

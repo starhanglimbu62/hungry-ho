@@ -100,28 +100,33 @@ def _max_upload_bytes() -> int:
         if mb > 0:
             return mb * 1024 * 1024
     except Exception:
-        pass
+        logger.debug("Using default emotion upload size limit")
     return default
 
 
 def decode_image_base64(image_base64: str) -> bytes:
     """Decode a base64 image payload (optionally a data URL)."""
-    if not image_base64 or not isinstance(image_base64, str):
+    if not isinstance(image_base64, str) or not image_base64.strip():
         raise EmotionDetectionError("image_base64 is required")
 
     payload = image_base64.strip()
-    if not payload:
-        raise EmotionDetectionError("image_base64 is required")
     if "," in payload and payload.lower().startswith("data:"):
         header, payload = payload.split(",", 1)
-        # Only accept image data URLs.
         if "image" not in header.lower():
             raise EmotionDetectionError("Only image data URLs are supported")
 
     # Remove whitespace/newlines that may be introduced by clients.
     payload = "".join(payload.split())
+    if not payload:
+        raise EmotionDetectionError("image_base64 is required")
 
-    # Add padding if missing.
+    # Cheap pre-check before decode to avoid unnecessary memory use.
+    max_bytes = _max_upload_bytes()
+    approx_decoded = (len(payload) * 3) // 4
+    if approx_decoded > max_bytes + 4096:
+        max_mb = max(1, max_bytes // (1024 * 1024))
+        raise EmotionDetectionError(f"Image is too large (max {max_mb}MB)")
+
     padding = (-len(payload)) % 4
     if padding:
         payload += "=" * padding
@@ -133,11 +138,13 @@ def decode_image_base64(image_base64: str) -> bytes:
 
     if not data:
         raise EmotionDetectionError("Empty image payload")
-    max_bytes = _max_upload_bytes()
     if len(data) > max_bytes:
         max_mb = max(1, max_bytes // (1024 * 1024))
         raise EmotionDetectionError(f"Image is too large (max {max_mb}MB)")
     return data
+
+
+MAX_IMAGE_PIXELS = 25_000_000  # 25MP guard against oversized/decompression-bomb inputs
 
 
 def _load_image_gray(image_bytes: bytes):
@@ -146,6 +153,11 @@ def _load_image_gray(image_bytes: bytes):
     if Image is not None and np is not None:
         try:
             with Image.open(io.BytesIO(image_bytes)) as img:
+                img.verify()
+            with Image.open(io.BytesIO(image_bytes)) as img:
+                width, height = img.size
+                if width * height > MAX_IMAGE_PIXELS:
+                    raise EmotionDetectionError("Image is too large")
                 image = img.convert("L")
                 arr = np.array(image)
             if arr.size == 0:
@@ -161,6 +173,8 @@ def _load_image_gray(image_bytes: bytes):
         img = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
         if img is None:
             raise EmotionDetectionError("Unsupported or corrupted image")
+        if img.shape[0] * img.shape[1] > MAX_IMAGE_PIXELS:
+            raise EmotionDetectionError("Image is too large")
         return img
 
     raise EmotionDetectionError("Image processing dependencies are not installed (Pillow/numpy or OpenCV)")

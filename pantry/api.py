@@ -1,32 +1,47 @@
-from rest_framework import viewsets, permissions
-from .models import Ingredient, PantryItem, GroceryList, GroceryListItem
+from rest_framework import permissions, viewsets
+
+from .models import GroceryList, GroceryListItem, Ingredient, PantryItem
 from .serializers import (
+    GroceryListItemSerializer,
+    GroceryListSerializer,
     IngredientSerializer,
     PantryItemSerializer,
-    GroceryListSerializer,
-    GroceryListItemSerializer,
 )
 
 
 class IngredientViewSet(viewsets.ModelViewSet):
-    queryset = Ingredient.objects.all()
     serializer_class = IngredientSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        return Ingredient.objects.all().order_by("name_english")
+
 
 class PantryItemViewSet(viewsets.ModelViewSet):
-    queryset = PantryItem.objects.all()
     serializer_class = PantryItemSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        return PantryItem.objects.filter(user=self.request.user).select_related("ingredient").order_by("-last_updated")
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
 
 class GroceryListViewSet(viewsets.ModelViewSet):
-    queryset = GroceryList.objects.all()
     serializer_class = GroceryListSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def get_queryset(self):
+        return GroceryList.objects.filter(user=self.request.user).prefetch_related("items__ingredient").order_by("-created_at")
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
 
 class GroceryListItemViewSet(viewsets.ModelViewSet):
-    queryset = GroceryListItem.objects.all()
     serializer_class = GroceryListItemSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return GroceryListItem.objects.filter(grocery_list__user=self.request.user).select_related("grocery_list", "ingredient")

@@ -1,17 +1,29 @@
-# backend/emotions/tests.py
-from django.test import TestCase
-from .services import OpenCVEmotionService
 import base64
+import io
 
-class EmotionServiceTest(TestCase):
-    def test_process_base64_image(self):
-        # Sample base64 (replace with real test image base64)
-        with open("path/to/test_image.jpg", "rb") as img_file:
-            test_base64 = base64.b64encode(img_file.read()).decode('utf-8')
-        service = OpenCVEmotionService()
-        result = service.process_base64_image(test_base64)
+from django.test import TestCase
+from PIL import Image
+import numpy as np
+
+from .services.detector import EmotionDetectionError, analyze_emotion, decode_image_base64
+
+
+class EmotionDetectorServiceTest(TestCase):
+    def _image_b64(self):
+        img = Image.fromarray(np.full((64, 64, 3), 180, dtype=np.uint8), mode="RGB")
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG")
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+
+    def test_decode_image_base64_rejects_invalid_payload(self):
+        with self.assertRaises(EmotionDetectionError):
+            decode_image_base64("not-base64")
+
+    def test_analyze_emotion_returns_structured_result(self):
+        result = analyze_emotion(self._image_b64()).as_dict()
         self.assertIn("emotion", result)
         self.assertIn("confidence", result)
-        self.assertGreater(result["confidence"], 0)
-
-    # Similar test for process_image_from_url
+        self.assertIn("face_detected", result)
+        self.assertIn("source", result)
+        self.assertGreaterEqual(result["confidence"], 0.0)
+        self.assertLessEqual(result["confidence"], 1.0)

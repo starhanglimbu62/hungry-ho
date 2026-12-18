@@ -61,7 +61,6 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "rest_framework.authtoken",
-    "django_filters",
     # Local apps
     "users",
     "emotions",
@@ -69,6 +68,13 @@ INSTALLED_APPS = [
     "recipes",
     "nutrition",
 ]
+
+try:
+    import django_filters  # noqa: F401
+except Exception:
+    django_filters = None
+else:
+    INSTALLED_APPS.insert(INSTALLED_APPS.index("rest_framework.authtoken") + 1, "django_filters")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -148,16 +154,17 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Use manifest storage only in production to avoid dev collectstatic surprises.
+# Use manifest storage only when explicitly enabled (after collectstatic in prod).
+USE_MANIFEST_STATIC = env_bool("USE_MANIFEST_STATIC", False)
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
         "BACKEND": (
-            "django.contrib.staticfiles.storage.StaticFilesStorage"
-            if DEBUG
-            else "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+            "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+            if USE_MANIFEST_STATIC
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
         ),
     },
 }
@@ -176,7 +183,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_FILTER_BACKENDS": [
-        "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ],
@@ -190,6 +196,12 @@ REST_FRAMEWORK = {
         "emotion_analyze": os.getenv("THROTTLE_EMOTION_ANALYZE", "60/min"),
     },
 }
+try:
+    import django_filters  # noqa: F401
+except Exception:
+    pass
+else:
+    REST_FRAMEWORK["DEFAULT_FILTER_BACKENDS"].insert(0, "django_filters.rest_framework.DjangoFilterBackend")
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv("JWT_ACCESS_MINUTES", "30"))),
@@ -255,7 +267,7 @@ EMOTION_MODEL_AUTO_DOWNLOAD = env_bool("EMOTION_MODEL_AUTO_DOWNLOAD", True)
 EMOTION_MODEL_DOWNLOAD_TIMEOUT = int(os.getenv("EMOTION_MODEL_DOWNLOAD_TIMEOUT", "15"))
 
 if not DEBUG:
-    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", True)
     CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", True)
     SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "31536000"))

@@ -1,4 +1,3 @@
-from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -6,13 +5,20 @@ from rest_framework.response import Response
 from .models import Recipe
 from .serializers import RecipeDetailSerializer, RecipeListSerializer
 
+try:
+    from django_filters.rest_framework import DjangoFilterBackend
+except Exception:  # optional dependency
+    DjangoFilterBackend = None
+
 
 class RecipeViewSet(viewsets.ReadOnlyModelViewSet):
     """Read-only recipe API aligned with the current Recipe model."""
 
     queryset = Recipe.objects.all().order_by("name")
     permission_classes = [permissions.AllowAny]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    if DjangoFilterBackend:
+        filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = [
         "difficulty",
         "country",
